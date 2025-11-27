@@ -116,13 +116,13 @@ class PandasSelector(PandasLikeExpr):
         else:
             return self._to_expr() - other
 
-    def __or__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __or__(self, other: Any | PandasSelector) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
                 lhs = self._call(df)
                 rhs = other._call(df)
-                return [x for x in lhs if x.name not in [x.name for x in rhs]] + rhs
+                return rhs + [x for x in lhs if x.name not in [x.name for x in rhs]]
 
             return PandasSelector(
                 call,
