@@ -67,10 +67,10 @@ class PandasLikeGroupBy:
             backend_version=self._df._backend_version,
         )
 
-    def _from_native_dataframe(self, df: PandasLikeDataFrame) -> PandasLikeDataFrame:
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        return PandasLikeDataFrame(
+    def _from_native_dataframe(self, df: PandasLikeDataFrame
+        ) ->PandasLikeDataFrame:
+        """TODO: Implement this function"""
+        return self._df.__class__(
             df,
             implementation=self._df._implementation,
             backend_version=self._df._backend_version,
