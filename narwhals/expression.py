@@ -3448,10 +3448,6 @@ def lit(value: Any, dtype: DType | None = None) -> Expr:
 
     """
     if (np := get_numpy()) is not None and isinstance(value, np.ndarray):
-        msg = (
-            "numpy arrays are not supported as literal values. "
-            "Consider using `with_columns` to create a new column from the array."
-        )
         raise ValueError(msg)
 
     if isinstance(value, (list, tuple)):
