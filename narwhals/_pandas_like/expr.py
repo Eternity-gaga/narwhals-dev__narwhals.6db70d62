@@ -47,9 +47,9 @@ class PandasLikeExpr:
             f"output_names={self._output_names}"
         )
 
-    def __narwhals_namespace__(self) -> PandasLikeNamespace:
+    def __narwhals_namespace__(self) ->PandasLikeNamespace:
+        """TODO: Implement this function"""
         from narwhals._pandas_like.namespace import PandasLikeNamespace
-
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
     def __narwhals_expr__(self) -> None: ...
