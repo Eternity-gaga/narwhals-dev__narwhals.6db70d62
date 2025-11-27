@@ -107,7 +107,8 @@ class ArrowExpr:
     def __radd__(self, other: ArrowExpr | Any) -> Self:
         return reuse_series_implementation(self, "__radd__", other)
 
-    def __sub__(self, other: ArrowExpr | Any) -> Self:
+    def __sub__(self, other: (ArrowExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__sub__", other)
 
     def __rsub__(self, other: ArrowExpr | Any) -> Self:
