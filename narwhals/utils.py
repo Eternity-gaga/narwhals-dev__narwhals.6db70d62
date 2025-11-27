@@ -55,9 +55,9 @@ def _is_iterable(arg: Any | Iterable[Any]) -> bool:
     if (pd := get_pandas()) is not None and isinstance(arg, (pd.Series, pd.DataFrame)):
         msg = f"Expected Narwhals class or scalar, got: {type(arg)}. Perhaps you forgot a `nw.from_native` somewhere?"
         raise TypeError(msg)
-    if (pl := get_polars()) is not None and isinstance(
+    if isinstance(
         arg, (pl.Series, pl.Expr, pl.DataFrame, pl.LazyFrame)
-    ):
+    ) and (pl := get_polars()) is not None:
         msg = (
             f"Expected Narwhals class or scalar, got: {type(arg)}.\n\n"
             "Hint: Perhaps you\n"
