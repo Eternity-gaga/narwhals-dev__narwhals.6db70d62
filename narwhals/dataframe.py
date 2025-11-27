@@ -1874,8 +1874,8 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return self._compliant_frame.item(row=row, column=column)
 
-    def clone(self) -> Self:
-        r"""
+    def clone(self) ->Self:
+        """
         Create a copy of this DataFrame.
 
         Examples:
@@ -1908,7 +1908,7 @@ class DataFrame(BaseFrame[FrameT]):
             │ 2   ┆ 4   │
             └─────┴─────┘
         """
-        return super().clone()
+        return self._from_compliant_dataframe(self._compliant_frame.clone())
 
 
 class LazyFrame(BaseFrame[FrameT]):
