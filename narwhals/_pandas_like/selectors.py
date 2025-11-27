@@ -139,10 +139,11 @@ class PandasSelector(PandasLikeExpr):
     def __and__(self, other: PandasSelector | Any) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
 
-            def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
+            def call(df: PandasLikeDataFrame) ->list[PandasLikeSeries]:
                 lhs = self._call(df)
                 rhs = other._call(df)
-                return [x for x in lhs if x.name in [x.name for x in rhs]]
+                rhs_names = [x.name for x in rhs]
+                return [x for x in lhs if x.name in rhs_names]
 
             return PandasSelector(
                 call,
