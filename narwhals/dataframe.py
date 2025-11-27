@@ -232,7 +232,7 @@ class DataFrame(BaseFrame[FrameT]):
     def __array__(self) -> np.ndarray:
         return self._compliant_frame.to_numpy()
 
-    def __repr__(self) -> str:  # pragma: no cover
+    def __repr__(self) -> str:
         header = " Narwhals DataFrame                            "
         length = len(header)
         return (
