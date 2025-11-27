@@ -243,7 +243,6 @@ class PandasLikeDataFrame:
         **named_exprs: IntoPandasLikeExpr,
     ) -> Self:
         index = self._native_dataframe.index
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
         # If the inputs are all Expressions which return full columns
         # (as opposed to scalars), we can use a fast path (concat, instead of assign).
         # We can't use the fastpath if any input is not an expression (e.g.
@@ -256,7 +255,6 @@ class PandasLikeDataFrame:
         )
 
         if fast_path:
-            new_column_name_to_new_column_map = {s.name: s for s in new_columns}
             to_concat = []
             # Make sure to preserve column order
             for name in self._native_dataframe.columns:
