@@ -114,7 +114,7 @@ def create_native_series(
     )
 
 
-def is_simple_aggregation(expr: PandasLikeExpr) -> bool:
+def is_simple_aggregation(expr: PandasLikeExpr) ->bool:
     """
     Check if expr is a very simple one, such as:
 
@@ -128,7 +128,19 @@ def is_simple_aggregation(expr: PandasLikeExpr) -> bool:
 
     because then, we can use a fastpath in pandas.
     """
-    return expr._depth < 2
+    # Check if the expression has no parent (depth 0)
+    if not hasattr(expr, '_parent_expr'):
+        return True
+    
+    # Check if the parent is a simple column reference (depth 1)
+    if hasattr(expr._parent_expr, '_column_name'):
+        return True
+        
+    # Check if the parent is a dataframe (like in nw.mean('a'))
+    if hasattr(expr._parent_expr, '_dataframe'):
+        return True
+        
+    return False
 
 
 def horizontal_concat(
