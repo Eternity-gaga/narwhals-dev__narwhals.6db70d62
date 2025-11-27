@@ -1840,8 +1840,8 @@ class Series:
 
         return self._from_compliant_series(self._compliant_series.head(n))
 
-    def tail(self: Self, n: int = 10) -> Self:
-        r"""
+    def tail(self: Self, n: int=10) ->Self:
+        """
         Get the last `n` rows.
 
         Arguments
@@ -1878,7 +1878,6 @@ class Series:
                9
             ]
         """
-
         return self._from_compliant_series(self._compliant_series.tail(n))
 
     def round(self: Self, decimals: int = 0) -> Self:
