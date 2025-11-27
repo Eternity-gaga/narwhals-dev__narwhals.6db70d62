@@ -399,6 +399,7 @@ class PandasLikeExprStringNamespace:
         )
 
     def to_lowercase(self) -> PandasLikeExpr:
+        """Convert strings to lowercase."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
