@@ -50,8 +50,9 @@ class ArrowDataFrame:
         return self.__class__(df, backend_version=self._backend_version)
 
     @property
-    def shape(self) -> tuple[int, int]:
-        return self._native_dataframe.shape  # type: ignore[no-any-return]
+    def shape(self) ->tuple[int, int]:
+        """TODO: Implement this function"""
+        return (self._native_dataframe.num_rows, self._native_dataframe.num_columns)
 
     def __len__(self) -> int:
         return len(self._native_dataframe)
