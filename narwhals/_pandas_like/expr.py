@@ -438,6 +438,7 @@ class PandasLikeExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "nanosecond")
 
     def ordinal_day(self) -> PandasLikeExpr:
+        """Return the ordinal day of the year for each date in the series."""
         return reuse_series_namespace_implementation(self._expr, "dt", "ordinal_day")
 
     def total_minutes(self) -> PandasLikeExpr:
