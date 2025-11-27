@@ -129,7 +129,8 @@ class PandasLikeExpr:
     def __rsub__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rsub__", other=other)
 
-    def __mul__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mul__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mul__", other=other)
 
     def __rmul__(self, other: Any) -> Self:
@@ -192,7 +193,8 @@ class PandasLikeExpr:
     def max(self) -> Self:
         return reuse_series_implementation(self, "max", returns_scalar=True)
 
-    def min(self) -> Self:
+    def min(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
@@ -284,7 +286,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
