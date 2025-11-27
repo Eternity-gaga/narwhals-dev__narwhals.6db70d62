@@ -36,13 +36,12 @@ class Series:
         self._is_polars = is_polars
         self._backend_version = backend_version
         if hasattr(series, "__narwhals_series__"):
-            self._compliant_series = series.__narwhals_series__()
+            pass
         elif is_polars and (
             (pl := get_polars()) is not None and isinstance(series, pl.Series)
         ):
             self._compliant_series = series
         else:
-            msg = f"Expected Polars Series or an object which implements `__narwhals_series__`, got: {type(series)}."
             raise TypeError(msg)
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
