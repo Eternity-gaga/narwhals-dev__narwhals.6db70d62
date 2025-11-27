@@ -122,34 +122,6 @@ class PandasLikeDataFrame:
                 backend_version=self._backend_version,
             )
 
-        elif isinstance(item, tuple) and len(item) == 2:
-            from narwhals._pandas_like.series import PandasLikeSeries
-
-            if isinstance(item[1], str):
-                native_series = self._native_dataframe.loc[item]
-            elif isinstance(item[1], int):
-                native_series = self._native_dataframe.iloc[item]
-            else:  # pragma: no cover
-                msg = f"Expected str or int, got: {type(item[1])}"
-                raise TypeError(msg)
-
-            return PandasLikeSeries(
-                native_series,
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-
-        elif isinstance(item, (slice, Sequence)) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
-            and item.ndim == 1
-        ):
-            return self._from_native_dataframe(self._native_dataframe.iloc[item])
-
-        else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
-
     # --- properties ---
     @property
     def columns(self) -> list[str]:
