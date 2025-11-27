@@ -2289,8 +2289,8 @@ class SeriesStringNamespace:
             self._narwhals_series._compliant_series.str.slice(-n)
         )
 
-    def to_uppercase(self) -> Series:
-        r"""
+    def to_uppercase(self) ->Series:
+        """
         Transform string to uppercase variant.
 
         Notes:
