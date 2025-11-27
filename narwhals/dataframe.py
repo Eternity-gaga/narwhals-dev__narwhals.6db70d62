@@ -212,759 +212,6 @@ class DataFrame(BaseFrame[FrameT]):
     `narwhals.from_native`.
     """
 
-    def __init__(
-        self,
-        df: Any,
-        *,
-        backend_version: tuple[int, ...],
-        is_polars: bool,
-    ) -> None:
-        self._is_polars = is_polars
-        self._backend_version = backend_version
-        if hasattr(df, "__narwhals_dataframe__"):
-            self._compliant_frame: Any = df.__narwhals_dataframe__()
-        elif is_polars and isinstance(df, get_polars().DataFrame):
-            self._compliant_frame = df
-        else:
-            msg = f"Expected Polars DataFrame or an object which implements `__narwhals_dataframe__`, got: {type(df)}"
-            raise TypeError(msg)
-
-    def __array__(self) -> np.ndarray:
-        return self._compliant_frame.to_numpy()
-
-    def __repr__(self) -> str:  # pragma: no cover
-        header = " Narwhals DataFrame                            "
-        length = len(header)
-        return (
-            "┌"
-            + "─" * length
-            + "┐\n"
-            + f"|{header}|\n"
-            + "| Use `narwhals.to_native` to see native output |\n"
-            + "└"
-            + "─" * length
-            + "┘"
-        )
-
-    def lazy(self) -> LazyFrame[Any]:
-        """
-        Lazify the DataFrame (if possible).
-
-        If a library does not support lazy execution, then this is a no-op.
-
-        Examples:
-            Construct pandas and Polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df_any):
-            ...     return df_any.lazy()
-
-            Note that then, pandas dataframe stay eager, but Polars DataFrame becomes a Polars LazyFrame:
-
-            >>> func(df_pd)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-            >>> func(df_pl)
-            <LazyFrame ...>
-        """
-        return super().lazy()
-
-    def to_pandas(self) -> Any:
-        """
-        Convert this DataFrame to a pandas DataFrame.
-
-        Examples:
-            Construct pandas and Polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.to_pandas()
-            ...     return df
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-            >>> func(df_pl)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-        """
-        return self._compliant_frame.to_pandas()
-
-    def write_parquet(self, file: str | Path | BytesIO) -> Any:
-        """
-        Write dataframe to parquet file.
-
-        Examples:
-            Construct pandas and Polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df.write_parquet("foo.parquet")
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)  # doctest:+SKIP
-            >>> func(df_pl)  # doctest:+SKIP
-        """
-        self._compliant_frame.write_parquet(file)
-
-    def to_numpy(self) -> Any:
-        """
-        Convert this DataFrame to a NumPy ndarray.
-
-        Examples:
-            Construct pandas and polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.5, 7.0, 8.5], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.to_numpy()
-            ...     return df
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            array([[1, 6.5, 'a'],
-                   [2, 7.0, 'b'],
-                   [3, 8.5, 'c']], dtype=object)
-            >>> func(df_pl)
-            array([[1, 6.5, 'a'],
-                   [2, 7.0, 'b'],
-                   [3, 8.5, 'c']], dtype=object)
-        """
-        return self._compliant_frame.to_numpy()
-
-    @property
-    def shape(self) -> tuple[int, int]:
-        """
-        Get the shape of the DataFrame.
-
-        Examples:
-            Construct pandas and polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3, 4, 5]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     return df.shape
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            (5, 1)
-            >>> func(df_pl)
-            (5, 1)
-        """
-        return self._compliant_frame.shape  # type: ignore[no-any-return]
-
-    def get_column(self, name: str) -> Series:
-        """
-        Get a single column by name.
-
-        Notes:
-            Although `name` is typed as `str`, pandas does allow non-string column
-            names, and they will work when passed to this function if the
-            `narwhals.DataFrame` is backed by a pandas dataframe with non-string
-            columns. This function can only be used to extract a column by name, so
-            there is no risk of ambiguity.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2], "b": [3, 4]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify(eager_only=True)
-            ... def func(df):
-            ...     name = df.columns[0]
-            ...     return df.get_column(name)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            0    1
-            1    2
-            Name: a, dtype: int64
-            >>> func(df_pl)  # doctest:+NORMALIZE_WHITESPACE
-            shape: (2,)
-            Series: 'a' [i64]
-            [
-                1
-                2
-            ]
-        """
-        from narwhals.series import Series
-
-        return Series(
-            self._compliant_frame.get_column(name),
-            backend_version=self._backend_version,
-            is_polars=self._is_polars,
-        )
-
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> Series: ...  # type: ignore[overload-overlap]
-
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> Self: ...
-
-    @overload
-    def __getitem__(self, item: str) -> Series: ...
-
-    @overload
-    def __getitem__(self, item: slice) -> Self: ...
-
-    def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
-    ) -> Series | Self:
-        """
-        Extract column or slice of DataFrame.
-
-        Arguments:
-            item: how to slice dataframe:
-
-                - str: extract column
-                - slice or Sequence of integers: slice rows from dataframe.
-                - tuple of Sequence of integers and str or int: slice rows and extract column at the same time.
-                  If the second element of the tuple is an integer, it is interpreted as the column index. Otherwise,
-                  it is interpreted as the column name.
-        Notes:
-            In contrast with Polars, pandas allows non-string column names.
-            If you don't know whether the column name you're trying to extract
-            is definitely a string (e.g. `df[df.columns[0]]`) then you should
-            use `DataFrame.get_column` instead.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2], "b": [3, 4]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify(eager_only=True)
-            ... def func(df):
-            ...     return df["a"]
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            0    1
-            1    2
-            Name: a, dtype: int64
-            >>> func(df_pl)  # doctest:+NORMALIZE_WHITESPACE
-            shape: (2,)
-            Series: 'a' [i64]
-            [
-                1
-                2
-            ]
-        """
-        if isinstance(item, str) or (isinstance(item, tuple) and len(item) == 2):
-            from narwhals.series import Series
-
-            return Series(
-                self._compliant_frame[item],
-                backend_version=self._backend_version,
-                is_polars=self._is_polars,
-            )
-
-        elif isinstance(item, (Sequence, slice)) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
-            and item.ndim == 1
-        ):
-            return self._from_compliant_dataframe(self._compliant_frame[item])
-
-        else:
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
-
-    @overload
-    def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
-    @overload
-    def to_dict(self, *, as_series: Literal[False]) -> dict[str, list[Any]]: ...
-    @overload
-    def to_dict(self, *, as_series: bool) -> dict[str, Series] | dict[str, list[Any]]: ...
-    def to_dict(
-        self, *, as_series: bool = True
-    ) -> dict[str, Series] | dict[str, list[Any]]:
-        """
-        Convert DataFrame to a dictionary mapping column name to values.
-
-        Arguments:
-            as_series: If set to true ``True``, then the values are Narwhals Series,
-                        otherwise the values are Any.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {
-            ...     "A": [1, 2, 3, 4, 5],
-            ...     "fruits": ["banana", "banana", "apple", "apple", "banana"],
-            ...     "B": [5, 4, 3, 2, 1],
-            ...     "cars": ["beetle", "audi", "beetle", "beetle", "beetle"],
-            ...     "optional": [28, 300, None, 2, -30],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.to_dict(as_series=False)
-            ...     return df
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'cars': ['beetle', 'audi', 'beetle', 'beetle', 'beetle'], 'optional': [28.0, 300.0, nan, 2.0, -30.0]}
-            >>> func(df_pl)
-            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'cars': ['beetle', 'audi', 'beetle', 'beetle', 'beetle'], 'optional': [28, 300, None, 2, -30]}
-        """
-        from narwhals.series import Series
-
-        if as_series:
-            return {
-                key: Series(
-                    value,
-                    backend_version=self._backend_version,
-                    is_polars=self._is_polars,
-                )
-                for key, value in self._compliant_frame.to_dict(
-                    as_series=as_series
-                ).items()
-            }
-        return self._compliant_frame.to_dict(as_series=as_series)  # type: ignore[no-any-return]
-
-    # inherited
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        """
-        Pipe function call.
-
-        Examples:
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2, 3], "ba": [4, 5, 6]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.pipe(
-            ...         lambda _df: _df.select([x for x in _df.columns if len(x) == 1])
-            ...     )
-            ...     return nw.to_native(df)
-
-            We can then pass either pandas or Polars:
-
-            >>> func(df_pd)
-               a
-            0  1
-            1  2
-            2  3
-            >>> func(df_pl)
-            shape: (3, 1)
-            ┌─────┐
-            │ a   │
-            │ --- │
-            │ i64 │
-            ╞═════╡
-            │ 1   │
-            │ 2   │
-            │ 3   │
-            └─────┘
-        """
-        return super().pipe(function, *args, **kwargs)
-
-    def drop_nulls(self) -> Self:
-        """
-        Drop null values.
-
-        Notes:
-            pandas and Polars handle null values differently. Polars distinguishes
-            between NaN and Null, whereas pandas doesn't.
-
-        Examples:
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {"a": [1.0, 2.0, None], "ba": [1.0, None, 2.0]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.drop_nulls()
-            ...     return nw.to_native(df)
-
-            We can then pass either pandas or Polars:
-
-            >>> func(df_pd)
-                 a   ba
-            0  1.0  1.0
-            >>> func(df_pl)
-            shape: (1, 2)
-            ┌─────┬─────┐
-            │ a   ┆ ba  │
-            │ --- ┆ --- │
-            │ f64 ┆ f64 │
-            ╞═════╪═════╡
-            │ 1.0 ┆ 1.0 │
-            └─────┴─────┘
-        """
-        return super().drop_nulls()
-
-    def with_row_index(self, name: str = "index") -> Self:
-        """
-        Insert column which enumerates rows.
-
-        Examples:
-            Construct pandas as polars DataFrames:
-
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2, 3], "b": [4, 5, 6]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.with_row_index()
-            ...     return nw.to_native(df)
-
-            We can then pass either pandas or Polars:
-
-            >>> func(df_pd)
-               index  a  b
-            0      0  1  4
-            1      1  2  5
-            2      2  3  6
-            >>> func(df_pl)
-            shape: (3, 3)
-            ┌───────┬─────┬─────┐
-            │ index ┆ a   ┆ b   │
-            │ ---   ┆ --- ┆ --- │
-            │ u32   ┆ i64 ┆ i64 │
-            ╞═══════╪═════╪═════╡
-            │ 0     ┆ 1   ┆ 4   │
-            │ 1     ┆ 2   ┆ 5   │
-            │ 2     ┆ 3   ┆ 6   │
-            └───────┴─────┴─────┘
-        """
-        return super().with_row_index(name)
-
-    @property
-    def schema(self) -> dict[str, DType]:
-        r"""
-        Get a dict[column name, DataType].
-
-        Examples:
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {
-            ...     "foo": [1, 2, 3],
-            ...     "bar": [6.0, 7.0, 8.0],
-            ...     "ham": ["a", "b", "c"],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     return df.schema
-
-            You can pass either pandas or Polars to `func`:
-
-            >>> df_pd_schema = func(df_pd)
-            >>> df_pd_schema
-            {'foo': Int64, 'bar': Float64, 'ham': String}
-
-            >>> df_pl_schema = func(df_pl)
-            >>> df_pl_schema
-            {'foo': Int64, 'bar': Float64, 'ham': String}
-
-        """
-        return super().schema
-
-    @property
-    def columns(self) -> list[str]:
-        """
-        Get column names.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.columns
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            ['foo', 'bar', 'ham']
-            >>> func(df_pl)
-            ['foo', 'bar', 'ham']
-        """
-        return super().columns
-
-    @overload
-    def rows(
-        self,
-        *,
-        named: Literal[False],
-    ) -> list[tuple[Any, ...]]: ...
-
-    @overload
-    def rows(
-        self,
-        *,
-        named: Literal[True],
-    ) -> list[dict[str, Any]]: ...
-
-    @overload
-    def rows(
-        self,
-        *,
-        named: bool,
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]: ...
-
-    def rows(
-        self,
-        *,
-        named: bool = False,
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
-        """
-        Returns all data in the DataFrame as a list of rows of python-native values.
-
-        Arguments:
-            named: By default, each row is returned as a tuple of values given
-                in the same order as the frame columns. Setting named=True will
-                return rows of dictionaries instead.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any, *, named):
-            ...     df = nw.from_native(df_any)
-            ...     return df.rows(named=named)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd, named=False)
-            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
-            >>> func(df_pd, named=True)
-            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
-            >>> func(df_pl, named=False)
-            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
-            >>> func(df_pl, named=True)
-            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
-        """
-        return self._compliant_frame.rows(named=named)  # type: ignore[no-any-return]
-
-    @overload
-    def iter_rows(
-        self, *, named: Literal[False], buffer_size: int = ...
-    ) -> Iterator[tuple[Any, ...]]: ...
-
-    @overload
-    def iter_rows(
-        self, *, named: Literal[True], buffer_size: int = ...
-    ) -> Iterator[dict[str, Any]]: ...
-
-    @overload
-    def iter_rows(
-        self, *, named: bool, buffer_size: int = ...
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]: ...
-
-    def iter_rows(
-        self, *, named: bool = False, buffer_size: int = 512
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
-        """
-        Returns an iterator over the DataFrame of rows of python-native values.
-
-        Arguments:
-            named: By default, each row is returned as a tuple of values given
-                in the same order as the frame columns. Setting named=True will
-                return rows of dictionaries instead.
-            buffer_size: Determines the number of rows that are buffered
-                internally while iterating over the data.
-                See https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.iter_rows.html
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any, *, named):
-            ...     df = nw.from_native(df_any)
-            ...     return df.iter_rows(named=named)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> [row for row in func(df_pd, named=False)]
-            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
-            >>> [row for row in func(df_pd, named=True)]
-            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
-            >>> [row for row in func(df_pl, named=False)]
-            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
-            >>> [row for row in func(df_pl, named=True)]
-            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
-        """
-        return self._compliant_frame.iter_rows(named=named, buffer_size=buffer_size)  # type: ignore[no-any-return]
-
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        r"""
-        Add columns to this DataFrame.
-
-        Added columns will replace existing columns with the same name.
-
-        Arguments:
-            *exprs: Column(s) to add, specified as positional arguments.
-                     Accepts expression input. Strings are parsed as column names, other
-                     non-expression inputs are parsed as literals.
-
-            **named_exprs: Additional columns to add, specified as keyword arguments.
-                            The columns will be renamed to the keyword used.
-
-        Returns:
-            DataFrame: A new DataFrame with the columns added.
-
-        Note:
-            Creating a new DataFrame using this method does not create a new copy of
-            existing data.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {
-            ...     "a": [1, 2, 3, 4],
-            ...     "b": [0.5, 4, 10, 13],
-            ...     "c": [True, True, False, True],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            Let's define a dataframe-agnostic function in which we pass an expression
-            to add it as a new column:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.with_columns((nw.col("a") * 2).alias("a*2"))
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               a     b      c  a*2
-            0  1   0.5   True    2
-            1  2   4.0   True    4
-            2  3  10.0  False    6
-            3  4  13.0   True    8
-            >>> func(df_pl)
-            shape: (4, 4)
-            ┌─────┬──────┬───────┬─────┐
-            │ a   ┆ b    ┆ c     ┆ a*2 │
-            │ --- ┆ ---  ┆ ---   ┆ --- │
-            │ i64 ┆ f64  ┆ bool  ┆ i64 │
-            ╞═════╪══════╪═══════╪═════╡
-            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
-            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
-            │ 3   ┆ 10.0 ┆ false ┆ 6   │
-            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
-            └─────┴──────┴───────┴─────┘
-        """
-        return super().with_columns(*exprs, **named_exprs)
-
     def select(
         self,
         *exprs: IntoExpr | Iterable[IntoExpr],
@@ -1088,95 +335,157 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().select(*exprs, **named_exprs)
 
-    def rename(self, mapping: dict[str, str]) -> Self:
-        """
-        Rename column names.
+    def __repr__(self) -> str:  # pragma: no cover
+        header = " Narwhals DataFrame                            "
+        length = len(header)
+        return (
+            "┌"
+            + "─" * length
+            + "┐\n"
+            + f"|{header}|\n"
+            + "| Use `narwhals.to_native` to see native output |\n"
+            + "└"
+            + "─" * length
+            + "┘"
+        )
 
-        Arguments:
-            mapping: Key value pairs that map from old name to new name.
+    def is_empty(self: Self) -> bool:
+        r"""
+        Check if the dataframe is empty.
 
         Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+
+            Let's define a dataframe-agnostic function that filters rows in which "foo"
+            values are greater than 10, and then checks if the result is empty or not:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     return df.filter(nw.col("foo") > 10).is_empty()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> df_pd = pd.DataFrame({"foo": [1, 2, 3], "bar": [4, 5, 6]})
+            >>> df_pl = pl.DataFrame({"foo": [1, 2, 3], "bar": [4, 5, 6]})
+            >>> func(df_pd), func(df_pl)
+            (True, True)
+
+            >>> df_pd = pd.DataFrame({"foo": [100, 2, 3], "bar": [4, 5, 6]})
+            >>> df_pl = pl.DataFrame({"foo": [100, 2, 3], "bar": [4, 5, 6]})
+            >>> func(df_pd), func(df_pl)
+            (False, False)
+        """
+
+        return self._compliant_frame.is_empty()  # type: ignore[no-any-return]
+
+    def __array__(self) -> np.ndarray:
+        return self._compliant_frame.to_numpy()
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        """
+        Get the shape of the DataFrame.
+
+        Examples:
+            Construct pandas and polars DataFrames:
+
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6, 7, 8], "ham": ["a", "b", "c"]}
+            >>> df = {"foo": [1, 2, 3, 4, 5]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     return df.shape
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+            (5, 1)
+            >>> func(df_pl)
+            (5, 1)
+        """
+        return self._compliant_frame.shape  # type: ignore[no-any-return]
+    @overload
+    def to_dict(self, *, as_series: bool) -> dict[str, Series] | dict[str, list[Any]]: ...
+
+    def lazy(self) -> LazyFrame[Any]:
+        """
+        Lazify the DataFrame (if possible).
+
+        If a library does not support lazy execution, then this is a no-op.
+
+        Examples:
+            Construct pandas and Polars DataFrames:
+
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
             >>> df_pd = pd.DataFrame(df)
             >>> df_pl = pl.DataFrame(df)
 
             We define a library agnostic function:
 
             >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.rename({"foo": "apple"})
+            ... def func(df_any):
+            ...     return df_any.lazy()
 
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               apple  bar ham
-            0      1    6   a
-            1      2    7   b
-            2      3    8   c
-            >>> func(df_pl)
-            shape: (3, 3)
-            ┌───────┬─────┬─────┐
-            │ apple ┆ bar ┆ ham │
-            │ ---   ┆ --- ┆ --- │
-            │ i64   ┆ i64 ┆ str │
-            ╞═══════╪═════╪═════╡
-            │ 1     ┆ 6   ┆ a   │
-            │ 2     ┆ 7   ┆ b   │
-            │ 3     ┆ 8   ┆ c   │
-            └───────┴─────┴─────┘
-        """
-        return super().rename(mapping)
-
-    def head(self, n: int = 5) -> Self:
-        """
-        Get the first `n` rows.
-
-        Arguments:
-            n: Number of rows to return. If a negative value is passed, return all rows
-                except the last `abs(n)`.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {
-            ...     "foo": [1, 2, 3, 4, 5],
-            ...     "bar": [6, 7, 8, 9, 10],
-            ...     "ham": ["a", "b", "c", "d", "e"],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            Let's define a dataframe-agnostic function that gets the first 3 rows.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.head(3)
-
-            We can then pass either pandas or Polars to `func`:
+            Note that then, pandas dataframe stay eager, but Polars DataFrame becomes a Polars LazyFrame:
 
             >>> func(df_pd)
                foo  bar ham
-            0    1    6   a
-            1    2    7   b
-            2    3    8   c
+            0    1  6.0   a
+            1    2  7.0   b
+            2    3  8.0   c
             >>> func(df_pl)
-            shape: (3, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ i64 ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ 6   ┆ a   │
-            │ 2   ┆ 7   ┆ b   │
-            │ 3   ┆ 8   ┆ c   │
-            └─────┴─────┴─────┘
+            <LazyFrame ...>
         """
+        return super().lazy()
 
-        return super().head(n)
+    def clone(self) -> Self:
+        r"""
+        Create a copy of this DataFrame.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> data = {"a": [1, 2], "b": [3, 4]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            Let's define a dataframe-agnostic function in which we clone the DataFrame:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.clone()
+
+            >>> func(df_pd)
+               a  b
+            0  1  3
+            1  2  4
+
+            >>> func(df_pl)
+            shape: (2, 2)
+            ┌─────┬─────┐
+            │ a   ┆ b   │
+            │ --- ┆ --- │
+            │ i64 ┆ i64 │
+            ╞═════╪═════╡
+            │ 1   ┆ 3   │
+            │ 2   ┆ 4   │
+            └─────┴─────┘
+        """
+        return super().clone()
+    @overload
+    def to_dict(self, *, as_series: Literal[False]) -> dict[str, list[Any]]: ...
 
     def tail(self, n: int = 5) -> Self:
         """
@@ -1225,112 +534,77 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().tail(n)
 
-    def drop(self, *columns: str | Iterable[str]) -> Self:
-        """
-        Remove columns from the dataframe.
+    @overload
+    def __getitem__(self, item: str) -> Series: ...
 
-        Arguments:
-            *columns: Names of the columns that should be removed from the dataframe.
+    def write_parquet(self, file: str | Path | BytesIO) -> Any:
+        """
+        Write dataframe to parquet file.
 
         Examples:
+            Construct pandas and Polars DataFrames:
+
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
-            >>> data = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
 
             We define a library agnostic function:
 
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.drop("ham")
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df.write_parquet("foo.parquet")
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)  # doctest:+SKIP
+            >>> func(df_pl)  # doctest:+SKIP
+        """
+        self._compliant_frame.write_parquet(file)
+
+    @overload
+    def iter_rows(
+        self, *, named: bool, buffer_size: int = ...
+    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]: ...
+
+    @overload
+    def __getitem__(self, item: Sequence[int]) -> Self: ...
+
+    def to_numpy(self) -> Any:
+        """
+        Convert this DataFrame to a NumPy ndarray.
+
+        Examples:
+            Construct pandas and polars DataFrames:
+
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.5, 7.0, 8.5], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.to_numpy()
+            ...     return df
 
             We can then pass either pandas or Polars to `func`:
 
             >>> func(df_pd)
-               foo  bar
-            0    1  6.0
-            1    2  7.0
-            2    3  8.0
+            array([[1, 6.5, 'a'],
+                   [2, 7.0, 'b'],
+                   [3, 8.5, 'c']], dtype=object)
             >>> func(df_pl)
-            shape: (3, 2)
-            ┌─────┬─────┐
-            │ foo ┆ bar │
-            │ --- ┆ --- │
-            │ i64 ┆ f64 │
-            ╞═════╪═════╡
-            │ 1   ┆ 6.0 │
-            │ 2   ┆ 7.0 │
-            │ 3   ┆ 8.0 │
-            └─────┴─────┘
-
-            Use positional arguments to drop multiple columns.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.drop("foo", "ham")
-
-            >>> func(df_pd)
-               bar
-            0  6.0
-            1  7.0
-            2  8.0
-            >>> func(df_pl)
-            shape: (3, 1)
-            ┌─────┐
-            │ bar │
-            │ --- │
-            │ f64 │
-            ╞═════╡
-            │ 6.0 │
-            │ 7.0 │
-            │ 8.0 │
-            └─────┘
+            array([[1, 6.5, 'a'],
+                   [2, 7.0, 'b'],
+                   [3, 8.5, 'c']], dtype=object)
         """
-        return super().drop(*columns)
-
-    def unique(self, subset: str | list[str]) -> Self:
-        """
-        Drop duplicate rows from this dataframe.
-
-        Arguments:
-            subset: Column name(s) to consider when identifying duplicate rows.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> data = {
-            ...     "foo": [1, 2, 3, 1],
-            ...     "bar": ["a", "a", "a", "a"],
-            ...     "ham": ["b", "b", "b", "b"],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.unique(["bar", "ham"])
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               foo bar ham
-            0    1   a   b
-            >>> func(df_pl)
-            shape: (1, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ str ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ a   ┆ b   │
-            └─────┴─────┴─────┘
-        """
-        return super().unique(subset)
+        return self._compliant_frame.to_numpy()
 
     def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
         r"""
@@ -1437,140 +711,10 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().filter(*predicates)
 
-    def group_by(self, *keys: str | Iterable[str]) -> GroupBy[Self]:
-        r"""
-        Start a group by operation.
-
-        Arguments:
-            *keys: Column(s) to group by. Accepts multiple columns names as a list.
-
-        Returns:
-            GroupBy: Object which can be used to perform aggregations.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {
-            ...     "a": ["a", "b", "a", "b", "c"],
-            ...     "b": [1, 2, 1, 3, 3],
-            ...     "c": [5, 4, 3, 2, 1],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            Let's define a dataframe-agnostic function in which we group by one column
-            and call `agg` to compute the grouped sum of another column.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.group_by("a").agg(nw.col("b").sum()).sort("a")
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               a  b
-            0  a  2
-            1  b  5
-            2  c  3
-            >>> func(df_pl)
-            shape: (3, 2)
-            ┌─────┬─────┐
-            │ a   ┆ b   │
-            │ --- ┆ --- │
-            │ str ┆ i64 │
-            ╞═════╪═════╡
-            │ a   ┆ 2   │
-            │ b   ┆ 5   │
-            │ c   ┆ 3   │
-            └─────┴─────┘
-
-            Group by multiple columns by passing a list of column names.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.group_by(["a", "b"]).agg(nw.max("c")).sort("a", "b")
-            >>> func(df_pd)
-               a  b  c
-            0  a  1  5
-            1  b  2  4
-            2  b  3  2
-            3  c  3  1
-            >>> func(df_pl)
-            shape: (4, 3)
-            ┌─────┬─────┬─────┐
-            │ a   ┆ b   ┆ c   │
-            │ --- ┆ --- ┆ --- │
-            │ str ┆ i64 ┆ i64 │
-            ╞═════╪═════╪═════╡
-            │ a   ┆ 1   ┆ 5   │
-            │ b   ┆ 2   ┆ 4   │
-            │ b   ┆ 3   ┆ 2   │
-            │ c   ┆ 3   ┆ 1   │
-            └─────┴─────┴─────┘
-        """
-        from narwhals.group_by import GroupBy
-
-        return GroupBy(self, *keys)
-
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        r"""
-        Sort the dataframe by the given columns.
-
-        Arguments:
-            by: Column(s) names to sort by.
-
-            *more_by: Additional columns to sort by, specified as positional
-                       arguments.
-
-            descending: Sort in descending order. When sorting by multiple
-                         columns, can be specified per column by passing a
-                         sequence of booleans.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {
-            ...     "a": [1, 2, None],
-            ...     "b": [6.0, 5.0, 4.0],
-            ...     "c": ["a", "c", "b"],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function in which we sort by multiple
-            columns in different orders
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.sort("c", "a", descending=[False, True])
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-                 a    b  c
-            0  1.0  6.0  a
-            2  NaN  4.0  b
-            1  2.0  5.0  c
-            >>> func(df_pl)
-            shape: (3, 3)
-            ┌──────┬─────┬─────┐
-            │ a    ┆ b   ┆ c   │
-            │ ---  ┆ --- ┆ --- │
-            │ i64  ┆ f64 ┆ str │
-            ╞══════╪═════╪═════╡
-            │ 1    ┆ 6.0 ┆ a   │
-            │ null ┆ 4.0 ┆ b   │
-            │ 2    ┆ 5.0 ┆ c   │
-            └──────┴─────┴─────┘
-        """
-        return super().sort(by, *more_by, descending=descending)
+    @overload
+    def iter_rows(
+        self, *, named: Literal[False], buffer_size: int = ...
+    ) -> Iterator[tuple[Any, ...]]: ...
 
     def join(
         self,
@@ -1702,36 +846,368 @@ class DataFrame(BaseFrame[FrameT]):
             is_polars=self._is_polars,
         )
 
-    def is_empty(self: Self) -> bool:
+    @overload
+    def __getitem__(self, item: slice) -> Self: ...
+
+    def __getitem__(
+        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
+    ) -> Series | Self:
+        """
+        Extract column or slice of DataFrame.
+
+        Arguments:
+            item: how to slice dataframe:
+
+                - str: extract column
+                - slice or Sequence of integers: slice rows from dataframe.
+                - tuple of Sequence of integers and str or int: slice rows and extract column at the same time.
+                  If the second element of the tuple is an integer, it is interpreted as the column index. Otherwise,
+                  it is interpreted as the column name.
+        Notes:
+            In contrast with Polars, pandas allows non-string column names.
+            If you don't know whether the column name you're trying to extract
+            is definitely a string (e.g. `df[df.columns[0]]`) then you should
+            use `DataFrame.get_column` instead.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {"a": [1, 2], "b": [3, 4]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify(eager_only=True)
+            ... def func(df):
+            ...     return df["a"]
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+            0    1
+            1    2
+            Name: a, dtype: int64
+            >>> func(df_pl)  # doctest:+NORMALIZE_WHITESPACE
+            shape: (2,)
+            Series: 'a' [i64]
+            [
+                1
+                2
+            ]
+        """
+        if isinstance(item, str) or (isinstance(item, tuple) and len(item) == 2):
+            from narwhals.series import Series
+
+            return Series(
+                self._compliant_frame[item],
+                backend_version=self._backend_version,
+                is_polars=self._is_polars,
+            )
+
+        elif isinstance(item, (Sequence, slice)) or (
+            (np := get_numpy()) is not None
+            and isinstance(item, np.ndarray)
+            and item.ndim == 1
+        ):
+            return self._from_compliant_dataframe(self._compliant_frame[item])
+
+        else:
+            msg = f"Expected str or slice, got: {type(item)}"
+            raise TypeError(msg)
+
+    @overload
+    def iter_rows(
+        self, *, named: Literal[True], buffer_size: int = ...
+    ) -> Iterator[dict[str, Any]]: ...
+
+    @property
+    def columns(self) -> list[str]:
+        """
+        Get column names.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.columns
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+            ['foo', 'bar', 'ham']
+            >>> func(df_pl)
+            ['foo', 'bar', 'ham']
+        """
+        return super().columns
+
+    def sort(
+        self,
+        by: str | Iterable[str],
+        *more_by: str,
+        descending: bool | Sequence[bool] = False,
+    ) -> Self:
         r"""
-        Check if the dataframe is empty.
+        Sort the dataframe by the given columns.
+
+        Arguments:
+            by: Column(s) names to sort by.
+
+            *more_by: Additional columns to sort by, specified as positional
+                       arguments.
+
+            descending: Sort in descending order. When sorting by multiple
+                         columns, can be specified per column by passing a
+                         sequence of booleans.
 
         Examples:
             >>> import narwhals as nw
             >>> import pandas as pd
             >>> import polars as pl
+            >>> data = {
+            ...     "a": [1, 2, None],
+            ...     "b": [6.0, 5.0, 4.0],
+            ...     "c": ["a", "c", "b"],
+            ... }
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
 
-            Let's define a dataframe-agnostic function that filters rows in which "foo"
-            values are greater than 10, and then checks if the result is empty or not:
+            Let's define a dataframe-agnostic function in which we sort by multiple
+            columns in different orders
 
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     return df.filter(nw.col("foo") > 10).is_empty()
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.sort("c", "a", descending=[False, True])
 
             We can then pass either pandas or Polars to `func`:
 
-            >>> df_pd = pd.DataFrame({"foo": [1, 2, 3], "bar": [4, 5, 6]})
-            >>> df_pl = pl.DataFrame({"foo": [1, 2, 3], "bar": [4, 5, 6]})
-            >>> func(df_pd), func(df_pl)
-            (True, True)
-
-            >>> df_pd = pd.DataFrame({"foo": [100, 2, 3], "bar": [4, 5, 6]})
-            >>> df_pl = pl.DataFrame({"foo": [100, 2, 3], "bar": [4, 5, 6]})
-            >>> func(df_pd), func(df_pl)
-            (False, False)
+            >>> func(df_pd)
+                 a    b  c
+            0  1.0  6.0  a
+            2  NaN  4.0  b
+            1  2.0  5.0  c
+            >>> func(df_pl)
+            shape: (3, 3)
+            ┌──────┬─────┬─────┐
+            │ a    ┆ b   ┆ c   │
+            │ ---  ┆ --- ┆ --- │
+            │ i64  ┆ f64 ┆ str │
+            ╞══════╪═════╪═════╡
+            │ 1    ┆ 6.0 ┆ a   │
+            │ null ┆ 4.0 ┆ b   │
+            │ 2    ┆ 5.0 ┆ c   │
+            └──────┴─────┴─────┘
         """
+        return super().sort(by, *more_by, descending=descending)
+    def to_dict(
+        self, *, as_series: bool = True
+    ) -> dict[str, Series] | dict[str, list[Any]]:
+        """
+        Convert DataFrame to a dictionary mapping column name to values.
 
-        return self._compliant_frame.is_empty()  # type: ignore[no-any-return]
+        Arguments:
+            as_series: If set to true ``True``, then the values are Narwhals Series,
+                        otherwise the values are Any.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {
+            ...     "A": [1, 2, 3, 4, 5],
+            ...     "fruits": ["banana", "banana", "apple", "apple", "banana"],
+            ...     "B": [5, 4, 3, 2, 1],
+            ...     "cars": ["beetle", "audi", "beetle", "beetle", "beetle"],
+            ...     "optional": [28, 300, None, 2, -30],
+            ... }
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.to_dict(as_series=False)
+            ...     return df
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'cars': ['beetle', 'audi', 'beetle', 'beetle', 'beetle'], 'optional': [28.0, 300.0, nan, 2.0, -30.0]}
+            >>> func(df_pl)
+            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'cars': ['beetle', 'audi', 'beetle', 'beetle', 'beetle'], 'optional': [28, 300, None, 2, -30]}
+        """
+        from narwhals.series import Series
+
+        if as_series:
+            return {
+                key: Series(
+                    value,
+                    backend_version=self._backend_version,
+                    is_polars=self._is_polars,
+                )
+                for key, value in self._compliant_frame.to_dict(
+                    as_series=as_series
+                ).items()
+            }
+        return self._compliant_frame.to_dict(as_series=as_series)  # type: ignore[no-any-return]
+
+    def get_column(self, name: str) -> Series:
+        """
+        Get a single column by name.
+
+        Notes:
+            Although `name` is typed as `str`, pandas does allow non-string column
+            names, and they will work when passed to this function if the
+            `narwhals.DataFrame` is backed by a pandas dataframe with non-string
+            columns. This function can only be used to extract a column by name, so
+            there is no risk of ambiguity.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {"a": [1, 2], "b": [3, 4]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify(eager_only=True)
+            ... def func(df):
+            ...     name = df.columns[0]
+            ...     return df.get_column(name)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+            0    1
+            1    2
+            Name: a, dtype: int64
+            >>> func(df_pl)  # doctest:+NORMALIZE_WHITESPACE
+            shape: (2,)
+            Series: 'a' [i64]
+            [
+                1
+                2
+            ]
+        """
+        from narwhals.series import Series
+
+        return Series(
+            self._compliant_frame.get_column(name),
+            backend_version=self._backend_version,
+            is_polars=self._is_polars,
+        )
+
+    def __init__(
+        self,
+        df: Any,
+        *,
+        backend_version: tuple[int, ...],
+        is_polars: bool,
+    ) -> None:
+        self._is_polars = is_polars
+        self._backend_version = backend_version
+        if hasattr(df, "__narwhals_dataframe__"):
+            self._compliant_frame: Any = df.__narwhals_dataframe__()
+        elif is_polars and isinstance(df, get_polars().DataFrame):
+            self._compliant_frame = df
+        else:
+            msg = f"Expected Polars DataFrame or an object which implements `__narwhals_dataframe__`, got: {type(df)}"
+            raise TypeError(msg)
+
+    def iter_rows(
+        self, *, named: bool = False, buffer_size: int = 512
+    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
+        """
+        Returns an iterator over the DataFrame of rows of python-native values.
+
+        Arguments:
+            named: By default, each row is returned as a tuple of values given
+                in the same order as the frame columns. Setting named=True will
+                return rows of dictionaries instead.
+            buffer_size: Determines the number of rows that are buffered
+                internally while iterating over the data.
+                See https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.iter_rows.html
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any, *, named):
+            ...     df = nw.from_native(df_any)
+            ...     return df.iter_rows(named=named)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> [row for row in func(df_pd, named=False)]
+            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+            >>> [row for row in func(df_pd, named=True)]
+            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+            >>> [row for row in func(df_pl, named=False)]
+            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+            >>> [row for row in func(df_pl, named=True)]
+            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+        """
+        return self._compliant_frame.iter_rows(named=named, buffer_size=buffer_size)  # type: ignore[no-any-return]
+
+    def with_row_index(self, name: str = "index") -> Self:
+        """
+        Insert column which enumerates rows.
+
+        Examples:
+            Construct pandas as polars DataFrames:
+
+            >>> import polars as pl
+            >>> import pandas as pd
+            >>> import narwhals as nw
+            >>> data = {"a": [1, 2, 3], "b": [4, 5, 6]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.with_row_index()
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars:
+
+            >>> func(df_pd)
+               index  a  b
+            0      0  1  4
+            1      1  2  5
+            2      2  3  6
+            >>> func(df_pl)
+            shape: (3, 3)
+            ┌───────┬─────┬─────┐
+            │ index ┆ a   ┆ b   │
+            │ ---   ┆ --- ┆ --- │
+            │ u32   ┆ i64 ┆ i64 │
+            ╞═══════╪═════╪═════╡
+            │ 0     ┆ 1   ┆ 4   │
+            │ 1     ┆ 2   ┆ 5   │
+            │ 2     ┆ 3   ┆ 6   │
+            └───────┴─────┴─────┘
+        """
+        return super().with_row_index(name)
 
     def is_unique(self: Self) -> Series:
         r"""
@@ -1788,6 +1264,598 @@ class DataFrame(BaseFrame[FrameT]):
             is_polars=self._is_polars,
         )
 
+    def group_by(self, *keys: str | Iterable[str]) -> GroupBy[Self]:
+        r"""
+        Start a group by operation.
+
+        Arguments:
+            *keys: Column(s) to group by. Accepts multiple columns names as a list.
+
+        Returns:
+            GroupBy: Object which can be used to perform aggregations.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {
+            ...     "a": ["a", "b", "a", "b", "c"],
+            ...     "b": [1, 2, 1, 3, 3],
+            ...     "c": [5, 4, 3, 2, 1],
+            ... }
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            Let's define a dataframe-agnostic function in which we group by one column
+            and call `agg` to compute the grouped sum of another column.
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.group_by("a").agg(nw.col("b").sum()).sort("a")
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               a  b
+            0  a  2
+            1  b  5
+            2  c  3
+            >>> func(df_pl)
+            shape: (3, 2)
+            ┌─────┬─────┐
+            │ a   ┆ b   │
+            │ --- ┆ --- │
+            │ str ┆ i64 │
+            ╞═════╪═════╡
+            │ a   ┆ 2   │
+            │ b   ┆ 5   │
+            │ c   ┆ 3   │
+            └─────┴─────┘
+
+            Group by multiple columns by passing a list of column names.
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.group_by(["a", "b"]).agg(nw.max("c")).sort("a", "b")
+            >>> func(df_pd)
+               a  b  c
+            0  a  1  5
+            1  b  2  4
+            2  b  3  2
+            3  c  3  1
+            >>> func(df_pl)
+            shape: (4, 3)
+            ┌─────┬─────┬─────┐
+            │ a   ┆ b   ┆ c   │
+            │ --- ┆ --- ┆ --- │
+            │ str ┆ i64 ┆ i64 │
+            ╞═════╪═════╪═════╡
+            │ a   ┆ 1   ┆ 5   │
+            │ b   ┆ 2   ┆ 4   │
+            │ b   ┆ 3   ┆ 2   │
+            │ c   ┆ 3   ┆ 1   │
+            └─────┴─────┴─────┘
+        """
+        from narwhals.group_by import GroupBy
+
+        return GroupBy(self, *keys)
+
+    def to_pandas(self) -> Any:
+        """
+        Convert this DataFrame to a pandas DataFrame.
+
+        Examples:
+            Construct pandas and Polars DataFrames:
+
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.to_pandas()
+            ...     return df
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo  bar ham
+            0    1  6.0   a
+            1    2  7.0   b
+            2    3  8.0   c
+            >>> func(df_pl)
+               foo  bar ham
+            0    1  6.0   a
+            1    2  7.0   b
+            2    3  8.0   c
+        """
+        return self._compliant_frame.to_pandas()
+
+    @property
+    def schema(self) -> dict[str, DType]:
+        r"""
+        Get a dict[column name, DataType].
+
+        Examples:
+            >>> import polars as pl
+            >>> import pandas as pd
+            >>> import narwhals as nw
+            >>> data = {
+            ...     "foo": [1, 2, 3],
+            ...     "bar": [6.0, 7.0, 8.0],
+            ...     "ham": ["a", "b", "c"],
+            ... }
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     return df.schema
+
+            You can pass either pandas or Polars to `func`:
+
+            >>> df_pd_schema = func(df_pd)
+            >>> df_pd_schema
+            {'foo': Int64, 'bar': Float64, 'ham': String}
+
+            >>> df_pl_schema = func(df_pl)
+            >>> df_pl_schema
+            {'foo': Int64, 'bar': Float64, 'ham': String}
+
+        """
+        return super().schema
+
+    @overload
+    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> Series: ...  # type: ignore[overload-overlap]
+
+    def unique(self, subset: str | list[str]) -> Self:
+        """
+        Drop duplicate rows from this dataframe.
+
+        Arguments:
+            subset: Column name(s) to consider when identifying duplicate rows.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {
+            ...     "foo": [1, 2, 3, 1],
+            ...     "bar": ["a", "a", "a", "a"],
+            ...     "ham": ["b", "b", "b", "b"],
+            ... }
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.unique(["bar", "ham"])
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo bar ham
+            0    1   a   b
+            >>> func(df_pl)
+            shape: (1, 3)
+            ┌─────┬─────┬─────┐
+            │ foo ┆ bar ┆ ham │
+            │ --- ┆ --- ┆ --- │
+            │ i64 ┆ str ┆ str │
+            ╞═════╪═════╪═════╡
+            │ 1   ┆ a   ┆ b   │
+            └─────┴─────┴─────┘
+        """
+        return super().unique(subset)
+
+    @overload
+    def rows(
+        self,
+        *,
+        named: Literal[False],
+    ) -> list[tuple[Any, ...]]: ...
+
+    def drop_nulls(self) -> Self:
+        """
+        Drop null values.
+
+        Notes:
+            pandas and Polars handle null values differently. Polars distinguishes
+            between NaN and Null, whereas pandas doesn't.
+
+        Examples:
+            >>> import polars as pl
+            >>> import pandas as pd
+            >>> import narwhals as nw
+            >>> data = {"a": [1.0, 2.0, None], "ba": [1.0, None, 2.0]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.drop_nulls()
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars:
+
+            >>> func(df_pd)
+                 a   ba
+            0  1.0  1.0
+            >>> func(df_pl)
+            shape: (1, 2)
+            ┌─────┬─────┐
+            │ a   ┆ ba  │
+            │ --- ┆ --- │
+            │ f64 ┆ f64 │
+            ╞═════╪═════╡
+            │ 1.0 ┆ 1.0 │
+            └─────┴─────┘
+        """
+        return super().drop_nulls()
+
+    # inherited
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
+        """
+        Pipe function call.
+
+        Examples:
+            >>> import polars as pl
+            >>> import pandas as pd
+            >>> import narwhals as nw
+            >>> data = {"a": [1, 2, 3], "ba": [4, 5, 6]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.pipe(
+            ...         lambda _df: _df.select([x for x in _df.columns if len(x) == 1])
+            ...     )
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars:
+
+            >>> func(df_pd)
+               a
+            0  1
+            1  2
+            2  3
+            >>> func(df_pl)
+            shape: (3, 1)
+            ┌─────┐
+            │ a   │
+            │ --- │
+            │ i64 │
+            ╞═════╡
+            │ 1   │
+            │ 2   │
+            │ 3   │
+            └─────┘
+        """
+        return super().pipe(function, *args, **kwargs)
+
+    @overload
+    def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
+
+    @overload
+    def rows(
+        self,
+        *,
+        named: bool,
+    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]: ...
+
+    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+        r"""
+        Return the DataFrame as a scalar, or return the element at the given row/column.
+
+        Notes:
+            If row/col not provided, this is equivalent to df[0,0], with a check that the shape is (1,1).
+            With row/col, this is equivalent to df[row,col].
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> data = {"a": [1, 2, 3], "b": [4, 5, 6]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            Let's define a dataframe-agnostic function that returns item at given row/column
+
+            >>> def func(df_any, row, column):
+            ...     df = nw.from_native(df_any)
+            ...     return df.item(row, column)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd, 1, 1), func(df_pd, 2, "b")  # doctest:+SKIP
+            (5, 6)
+
+            >>> func(df_pl, 1, 1), func(df_pl, 2, "b")
+            (5, 6)
+        """
+        return self._compliant_frame.item(row=row, column=column)
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        """
+        Rename column names.
+
+        Arguments:
+            mapping: Key value pairs that map from old name to new name.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6, 7, 8], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.rename({"foo": "apple"})
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               apple  bar ham
+            0      1    6   a
+            1      2    7   b
+            2      3    8   c
+            >>> func(df_pl)
+            shape: (3, 3)
+            ┌───────┬─────┬─────┐
+            │ apple ┆ bar ┆ ham │
+            │ ---   ┆ --- ┆ --- │
+            │ i64   ┆ i64 ┆ str │
+            ╞═══════╪═════╪═════╡
+            │ 1     ┆ 6   ┆ a   │
+            │ 2     ┆ 7   ┆ b   │
+            │ 3     ┆ 8   ┆ c   │
+            └───────┴─────┴─────┘
+        """
+        return super().rename(mapping)
+
+    def drop(self, *columns: str | Iterable[str]) -> Self:
+        """
+        Remove columns from the dataframe.
+
+        Arguments:
+            *columns: Names of the columns that should be removed from the dataframe.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.drop("ham")
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo  bar
+            0    1  6.0
+            1    2  7.0
+            2    3  8.0
+            >>> func(df_pl)
+            shape: (3, 2)
+            ┌─────┬─────┐
+            │ foo ┆ bar │
+            │ --- ┆ --- │
+            │ i64 ┆ f64 │
+            ╞═════╪═════╡
+            │ 1   ┆ 6.0 │
+            │ 2   ┆ 7.0 │
+            │ 3   ┆ 8.0 │
+            └─────┴─────┘
+
+            Use positional arguments to drop multiple columns.
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.drop("foo", "ham")
+
+            >>> func(df_pd)
+               bar
+            0  6.0
+            1  7.0
+            2  8.0
+            >>> func(df_pl)
+            shape: (3, 1)
+            ┌─────┐
+            │ bar │
+            │ --- │
+            │ f64 │
+            ╞═════╡
+            │ 6.0 │
+            │ 7.0 │
+            │ 8.0 │
+            └─────┘
+        """
+        return super().drop(*columns)
+
+    def with_columns(
+        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
+    ) -> Self:
+        r"""
+        Add columns to this DataFrame.
+
+        Added columns will replace existing columns with the same name.
+
+        Arguments:
+            *exprs: Column(s) to add, specified as positional arguments.
+                     Accepts expression input. Strings are parsed as column names, other
+                     non-expression inputs are parsed as literals.
+
+            **named_exprs: Additional columns to add, specified as keyword arguments.
+                            The columns will be renamed to the keyword used.
+
+        Returns:
+            DataFrame: A new DataFrame with the columns added.
+
+        Note:
+            Creating a new DataFrame using this method does not create a new copy of
+            existing data.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {
+            ...     "a": [1, 2, 3, 4],
+            ...     "b": [0.5, 4, 10, 13],
+            ...     "c": [True, True, False, True],
+            ... }
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            Let's define a dataframe-agnostic function in which we pass an expression
+            to add it as a new column:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.with_columns((nw.col("a") * 2).alias("a*2"))
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               a     b      c  a*2
+            0  1   0.5   True    2
+            1  2   4.0   True    4
+            2  3  10.0  False    6
+            3  4  13.0   True    8
+            >>> func(df_pl)
+            shape: (4, 4)
+            ┌─────┬──────┬───────┬─────┐
+            │ a   ┆ b    ┆ c     ┆ a*2 │
+            │ --- ┆ ---  ┆ ---   ┆ --- │
+            │ i64 ┆ f64  ┆ bool  ┆ i64 │
+            ╞═════╪══════╪═══════╪═════╡
+            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
+            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
+            │ 3   ┆ 10.0 ┆ false ┆ 6   │
+            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
+            └─────┴──────┴───────┴─────┘
+        """
+        return super().with_columns(*exprs, **named_exprs)
+
+    def head(self, n: int = 5) -> Self:
+        """
+        Get the first `n` rows.
+
+        Arguments:
+            n: Number of rows to return. If a negative value is passed, return all rows
+                except the last `abs(n)`.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {
+            ...     "foo": [1, 2, 3, 4, 5],
+            ...     "bar": [6, 7, 8, 9, 10],
+            ...     "ham": ["a", "b", "c", "d", "e"],
+            ... }
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            Let's define a dataframe-agnostic function that gets the first 3 rows.
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.head(3)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo  bar ham
+            0    1    6   a
+            1    2    7   b
+            2    3    8   c
+            >>> func(df_pl)
+            shape: (3, 3)
+            ┌─────┬─────┬─────┐
+            │ foo ┆ bar ┆ ham │
+            │ --- ┆ --- ┆ --- │
+            │ i64 ┆ i64 ┆ str │
+            ╞═════╪═════╪═════╡
+            │ 1   ┆ 6   ┆ a   │
+            │ 2   ┆ 7   ┆ b   │
+            │ 3   ┆ 8   ┆ c   │
+            └─────┴─────┴─────┘
+        """
+
+        return super().head(n)
+
+    @overload
+    def rows(
+        self,
+        *,
+        named: Literal[True],
+    ) -> list[dict[str, Any]]: ...
+
+    def rows(
+        self,
+        *,
+        named: bool = False,
+    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
+        """
+        Returns all data in the DataFrame as a list of rows of python-native values.
+
+        Arguments:
+            named: By default, each row is returned as a tuple of values given
+                in the same order as the frame columns. Setting named=True will
+                return rows of dictionaries instead.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            We define a library agnostic function:
+
+            >>> def func(df_any, *, named):
+            ...     df = nw.from_native(df_any)
+            ...     return df.rows(named=named)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd, named=False)
+            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+            >>> func(df_pd, named=True)
+            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+            >>> func(df_pl, named=False)
+            [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+            >>> func(df_pl, named=True)
+            [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+        """
+        return self._compliant_frame.rows(named=named)  # type: ignore[no-any-return]
+
     def null_count(self: Self) -> Self:
         r"""
         Create a new DataFrame that shows the null counts per column.
@@ -1841,74 +1909,6 @@ class DataFrame(BaseFrame[FrameT]):
         """
 
         return self._from_compliant_dataframe(self._compliant_frame.null_count())
-
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
-        r"""
-        Return the DataFrame as a scalar, or return the element at the given row/column.
-
-        Notes:
-            If row/col not provided, this is equivalent to df[0,0], with a check that the shape is (1,1).
-            With row/col, this is equivalent to df[row,col].
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {"a": [1, 2, 3], "b": [4, 5, 6]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function that returns item at given row/column
-
-            >>> def func(df_any, row, column):
-            ...     df = nw.from_native(df_any)
-            ...     return df.item(row, column)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd, 1, 1), func(df_pd, 2, "b")  # doctest:+SKIP
-            (5, 6)
-
-            >>> func(df_pl, 1, 1), func(df_pl, 2, "b")
-            (5, 6)
-        """
-        return self._compliant_frame.item(row=row, column=column)
-
-    def clone(self) -> Self:
-        r"""
-        Create a copy of this DataFrame.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {"a": [1, 2], "b": [3, 4]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function in which we clone the DataFrame:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.clone()
-
-            >>> func(df_pd)
-               a  b
-            0  1  3
-            1  2  4
-
-            >>> func(df_pl)
-            shape: (2, 2)
-            ┌─────┬─────┐
-            │ a   ┆ b   │
-            │ --- ┆ --- │
-            │ i64 ┆ i64 │
-            ╞═════╪═════╡
-            │ 1   ┆ 3   │
-            │ 2   ┆ 4   │
-            └─────┴─────┘
-        """
-        return super().clone()
 
 
 class LazyFrame(BaseFrame[FrameT]):
