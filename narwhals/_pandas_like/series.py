@@ -366,7 +366,8 @@ class PandasLikeSeries:
         ser = self._native_series
         return ser.min()
 
-    def max(self) -> Any:
+    def max(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._native_series
         return ser.max()
 
