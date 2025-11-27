@@ -98,9 +98,6 @@ class ArrowDataFrame:
             )
         elif isinstance(item, tuple) and len(item) == 2:
             from narwhals._arrow.series import ArrowSeries
-
-            # PyArrow columns are always strings
-            col_name = item[1] if isinstance(item[1], str) else self.columns[item[1]]
             return ArrowSeries(
                 self._native_dataframe[col_name].take(item[0]),
                 name=col_name,
