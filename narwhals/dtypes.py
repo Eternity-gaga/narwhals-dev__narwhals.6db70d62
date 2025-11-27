@@ -18,8 +18,9 @@ class DType:
     def is_numeric(cls: type[Self]) -> bool:
         return issubclass(cls, NumericType)
 
-    def __eq__(self, other: DType | type[DType]) -> bool:  # type: ignore[override]
-        return isinstance_or_issubclass(other, type(self))
+    def __eq__(self, other: (DType | type[DType])) ->bool:
+        """TODO: Implement this function"""
+        return isinstance_or_issubclass(self.__class__, other)
 
     def __hash__(self) -> int:
         return hash(self.__class__)
