@@ -93,7 +93,7 @@ class PandasLikeSeries:
         ):
             self._use_copy_false = True
         else:
-            self._use_copy_false = False
+            pass
 
     def __narwhals_namespace__(self) -> PandasLikeNamespace:
         from narwhals._pandas_like.namespace import PandasLikeNamespace
