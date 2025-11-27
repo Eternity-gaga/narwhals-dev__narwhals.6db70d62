@@ -64,9 +64,9 @@ class ArrowDataFrame:
             raise NotImplementedError(msg)
         return self._native_dataframe.to_pylist()  # type: ignore[no-any-return]
 
-    def get_column(self, name: str) -> ArrowSeries:
+    def get_column(self, name: str) ->ArrowSeries:
+        """TODO: Implement this function"""
         from narwhals._arrow.series import ArrowSeries
-
         return ArrowSeries(
             self._native_dataframe[name],
             name=name,
