@@ -551,10 +551,10 @@ def narwhalify(
         return wrapper
 
     if func is None:
-        return decorator
-    else:
         # If func is not None, it means the decorator is used without arguments
         return decorator(func)
+    else:
+        return decorator
 
 
 __all__ = [
