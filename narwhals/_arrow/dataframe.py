@@ -121,12 +121,11 @@ class ArrowDataFrame:
             (np := get_numpy()) is not None
             and isinstance(item, np.ndarray)
             and item.ndim == 1
-        ):
-            return self._from_native_dataframe(self._native_dataframe.take(item))
-
-        else:  # pragma: no cover
+        ):  # pragma: no cover
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
+        else:
+            return self._from_native_dataframe(self._native_dataframe.take(item))
 
     @property
     def schema(self) -> dict[str, DType]:
