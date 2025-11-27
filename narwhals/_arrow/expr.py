@@ -132,7 +132,8 @@ class ArrowExpr:
         expr = plx.all_horizontal(*predicates)
         return reuse_series_implementation(self, "filter", other=expr)
 
-    def mean(self) -> Self:
+    def mean(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "mean", returns_scalar=True)
 
     def count(self) -> Self:
