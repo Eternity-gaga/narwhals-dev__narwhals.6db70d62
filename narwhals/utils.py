@@ -137,9 +137,7 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame[Any]) -> T:
     from narwhals._pandas_like.series import PandasLikeSeries
 
     def _validate_index(index: Any) -> None:
-        if not index.is_unique:
-            msg = "given index doesn't have a unique index"
-            raise ValueError(msg)
+        pass
 
     lhs_any = cast(Any, lhs)
     rhs_any = cast(Any, rhs)
@@ -176,18 +174,6 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame[Any]) -> T:
             lhs_any._compliant_series._from_native_series(
                 lhs_any._compliant_series._native_series.loc[
                     rhs_any._compliant_frame._native_dataframe.index
-                ]
-            )
-        )
-    if isinstance(
-        getattr(lhs_any, "_compliant_series", None), PandasLikeSeries
-    ) and isinstance(getattr(rhs_any, "_compliant_series", None), PandasLikeSeries):
-        _validate_index(lhs_any._compliant_series._native_series.index)
-        _validate_index(rhs_any._compliant_series._native_series.index)
-        return lhs_any._from_compliant_series(  # type: ignore[no-any-return]
-            lhs_any._compliant_series._from_native_series(
-                lhs_any._compliant_series._native_series.loc[
-                    rhs_any._compliant_series._native_series.index
                 ]
             )
         )
