@@ -378,7 +378,7 @@ class DataFrame(BaseFrame[FrameT]):
         return self._compliant_frame.to_numpy()
 
     @property
-    def shape(self) -> tuple[int, int]:
+    def shape(self) ->tuple[int, int]:
         """
         Get the shape of the DataFrame.
 
@@ -405,7 +405,7 @@ class DataFrame(BaseFrame[FrameT]):
             >>> func(df_pl)
             (5, 1)
         """
-        return self._compliant_frame.shape  # type: ignore[no-any-return]
+        return self._compliant_frame.shape
 
     def get_column(self, name: str) -> Series:
         """
