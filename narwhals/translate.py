@@ -39,10 +39,10 @@ def to_native(narwhals_object: Any, *, strict: bool) -> Any: ...
 
 
 def to_native(
-    narwhals_object: DataFrame[IntoFrameT] | LazyFrame[IntoFrameT] | Series,
+    narwhals_object: LazyFrame[IntoFrameT] | DataFrame[IntoFrameT] | Series,
     *,
     strict: bool = True,
-) -> IntoFrameT | Any:
+) -> Any | IntoFrameT:
     """
     Convert Narwhals object to native one.
 
