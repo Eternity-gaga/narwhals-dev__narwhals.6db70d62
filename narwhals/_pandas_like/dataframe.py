@@ -509,7 +509,8 @@ class PandasLikeDataFrame:
     def is_empty(self: Self) -> bool:
         return self._native_dataframe.empty  # type: ignore[no-any-return]
 
-    def is_unique(self: Self) -> PandasLikeSeries:
+    def is_unique(self: Self) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         from narwhals._pandas_like.series import PandasLikeSeries
 
         return PandasLikeSeries(
