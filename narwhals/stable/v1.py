@@ -274,8 +274,8 @@ class LazyFrame(NwLazyFrame[IntoFrameT]):
     `narwhals.from_native`.
     """
 
-    def collect(self) -> DataFrame[Any]:
-        r"""
+    def collect(self) ->DataFrame[Any]:
+        """
         Materialize this LazyFrame into a DataFrame.
 
         Returns:
@@ -310,7 +310,7 @@ class LazyFrame(NwLazyFrame[IntoFrameT]):
             │ c   ┆ 6   ┆ 1   │
             └─────┴─────┴─────┘
         """
-        return _stableify(super().collect())  # type: ignore[no-any-return]
+        return _stableify(super().collect())
 
 
 class Series(NwSeries):
