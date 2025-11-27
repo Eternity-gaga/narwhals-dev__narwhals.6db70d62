@@ -1168,7 +1168,7 @@ def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     return _stableify(nw.all_horizontal(*exprs))
 
 
-def is_ordered_categorical(series: Series) -> bool:
+def is_ordered_categorical(series: Series) ->bool:
     """
     Return whether indices of categories are semantically meaningful.
 
