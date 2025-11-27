@@ -1519,7 +1519,7 @@ class DataFrame(BaseFrame[FrameT]):
         *more_by: str,
         descending: bool | Sequence[bool] = False,
     ) -> Self:
-        r"""
+        """
         Sort the dataframe by the given columns.
 
         Arguments:
@@ -1570,7 +1570,9 @@ class DataFrame(BaseFrame[FrameT]):
             │ 2    ┆ 5.0 ┆ c   │
             └──────┴─────┴─────┘
         """
-        return super().sort(by, *more_by, descending=descending)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.sort(by, *more_by, descending=descending)
+        )
 
     def join(
         self,
