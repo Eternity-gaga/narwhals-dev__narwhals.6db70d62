@@ -156,33 +156,37 @@ class ArrowDataFrame:
         df = pa.Table.from_arrays([s._native_series for s in new_series], names=names)
         return self._from_native_dataframe(df)
 
-    def with_columns(
-        self,
-        *exprs: IntoArrowExpr,
-        **named_exprs: IntoArrowExpr,
-    ) -> Self:
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
-        new_column_name_to_new_column_map = {s.name: s for s in new_columns}
-        to_concat = []
-        output_names = []
-        # Make sure to preserve column order
-        for name in self.columns:
-            if name in new_column_name_to_new_column_map:
-                to_concat.append(
-                    validate_dataframe_comparand(
-                        new_column_name_to_new_column_map.pop(name)
-                    )
-                )
-            else:
-                to_concat.append(self._native_dataframe[name])
-            output_names.append(name)
-        for s in new_column_name_to_new_column_map:
-            to_concat.append(
-                validate_dataframe_comparand(new_column_name_to_new_column_map[s])
-            )
-            output_names.append(s)
-        df = self._native_dataframe.__class__.from_arrays(to_concat, names=output_names)
-        return self._from_native_dataframe(df)
+    def with_columns(self, *exprs: IntoArrowExpr, **named_exprs: IntoArrowExpr
+        ) ->Self:
+        """Add or replace columns in the dataframe."""
+        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
+        if not new_series:
+            return self
+    
+        # Get names of columns being added/replaced
+        new_col_names = {s.name for s in new_series}
+    
+        # Get existing columns that aren't being replaced
+        existing_columns = [
+            (name, col) 
+            for name, col in zip(self.columns, self._native_dataframe.columns) 
+            if name not in new_col_names
+        ]
+    
+        # Combine existing and new columns
+        pa = get_pyarrow()
+        all_columns = [
+            *[col for _, col in existing_columns],
+            *[s._native_series for s in new_series]
+        ]
+        all_names = [
+            *[name for name, _ in existing_columns],
+            *[s.name for s in new_series]
+        ]
+    
+        return self._from_native_dataframe(
+            pa.Table.from_arrays(all_columns, names=all_names)
+        )
 
     def join(
         self,
