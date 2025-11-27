@@ -39,137 +39,6 @@ class BaseFrame(Generic[FrameT]):
     _is_polars: bool
     _backend_version: tuple[int, ...]
 
-    def __len__(self) -> Any:
-        return self._compliant_frame.__len__()
-
-    def __native_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._compliant_frame.__native_namespace__()
-
-    def __narwhals_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._compliant_frame.__narwhals_namespace__()
-
-    def _from_compliant_dataframe(self, df: Any) -> Self:
-        # construct, preserving properties
-        return self.__class__(  # type: ignore[call-arg]
-            df,
-            is_polars=self._is_polars,
-            backend_version=self._backend_version,
-        )
-
-    def _flatten_and_extract(self, *args: Any, **kwargs: Any) -> Any:
-        """Process `args` and `kwargs`, extracting underlying objects as we go."""
-        args = [self._extract_compliant(v) for v in flatten(args)]  # type: ignore[assignment]
-        kwargs = {k: self._extract_compliant(v) for k, v in kwargs.items()}
-        return args, kwargs
-
-    def _extract_compliant(self, arg: Any) -> Any:
-        from narwhals.expression import Expr
-        from narwhals.series import Series
-
-        if isinstance(arg, BaseFrame):
-            return arg._compliant_frame
-        if isinstance(arg, Series):
-            return arg._compliant_series
-        if isinstance(arg, Expr):
-            return arg._call(self.__narwhals_namespace__())
-        if get_polars() is not None and "polars" in str(type(arg)):
-            msg = (
-                f"Expected Narwhals object, got: {type(arg)}.\n\n"
-                "Perhaps you:\n"
-                "- Forgot a `nw.from_native` somewhere?\n"
-                "- Used `pl.col` instead of `nw.col`?"
-            )
-            raise TypeError(msg)
-        return arg
-
-    @property
-    def schema(self) -> dict[str, DType]:
-        return {
-            k: to_narwhals_dtype(v, is_polars=self._is_polars)
-            for k, v in self._compliant_frame.schema.items()
-        }
-
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        return function(self, *args, **kwargs)
-
-    def with_row_index(self, name: str = "index") -> Self:
-        if self._is_polars and self._backend_version < (0, 20, 4):  # pragma: no cover
-            return self._from_compliant_dataframe(
-                self._compliant_frame.with_row_count(name),
-            )
-        return self._from_compliant_dataframe(
-            self._compliant_frame.with_row_index(name),
-        )
-
-    def drop_nulls(self) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.drop_nulls(),
-        )
-
-    @property
-    def columns(self) -> list[str]:
-        return self._compliant_frame.columns  # type: ignore[no-any-return]
-
-    def lazy(self) -> LazyFrame[Any]:
-        return LazyFrame(
-            self._compliant_frame.lazy(),
-            is_polars=self._is_polars,
-            backend_version=self._backend_version,
-        )
-
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.with_columns(*exprs, **named_exprs),
-        )
-
-    def select(
-        self,
-        *exprs: IntoExpr | Iterable[IntoExpr],
-        **named_exprs: IntoExpr,
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.select(*exprs, **named_exprs),
-        )
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.rename(mapping))
-
-    def head(self, n: int) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.head(n))
-
-    def tail(self, n: int) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.tail(n))
-
-    def drop(self, *columns: str | Iterable[str]) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.drop(*columns))
-
-    def unique(self, subset: str | list[str]) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.unique(subset=subset))
-
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
-        predicates, _ = self._flatten_and_extract(*predicates)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.filter(*predicates),
-        )
-
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.sort(by, *more_by, descending=descending)
-        )
-
     def join(
         self,
         other: Self,
@@ -198,8 +67,139 @@ class BaseFrame(Generic[FrameT]):
             )
         )
 
+    def __native_namespace__(self) -> Any:
+        if self._is_polars:
+            return get_polars()
+        return self._compliant_frame.__native_namespace__()
+
+    def drop(self, *columns: str | Iterable[str]) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.drop(*columns))
+
+    def _flatten_and_extract(self, *args: Any, **kwargs: Any) -> Any:
+        """Process `args` and `kwargs`, extracting underlying objects as we go."""
+        args = [self._extract_compliant(v) for v in flatten(args)]  # type: ignore[assignment]
+        kwargs = {k: self._extract_compliant(v) for k, v in kwargs.items()}
+        return args, kwargs
+
+    def drop_nulls(self) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.drop_nulls(),
+        )
+
+    @property
+    def schema(self) -> dict[str, DType]:
+        return {
+            k: to_narwhals_dtype(v, is_polars=self._is_polars)
+            for k, v in self._compliant_frame.schema.items()
+        }
+
     def clone(self) -> Self:
         return self._from_compliant_dataframe(self._compliant_frame.clone())
+
+    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
+        predicates, _ = self._flatten_and_extract(*predicates)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.filter(*predicates),
+        )
+
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
+        return function(self, *args, **kwargs)
+
+    def unique(self, subset: str | list[str]) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.unique(subset=subset))
+
+    def __len__(self) -> Any:
+        return self._compliant_frame.__len__()
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.rename(mapping))
+
+    def _from_compliant_dataframe(self, df: Any) -> Self:
+        # construct, preserving properties
+        return self.__class__(  # type: ignore[call-arg]
+            df,
+            is_polars=self._is_polars,
+            backend_version=self._backend_version,
+        )
+
+    def sort(
+        self,
+        by: str | Iterable[str],
+        *more_by: str,
+        descending: bool | Sequence[bool] = False,
+    ) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.sort(by, *more_by, descending=descending)
+        )
+
+    def tail(self, n: int) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.tail(n))
+
+    def select(
+        self,
+        *exprs: IntoExpr | Iterable[IntoExpr],
+        **named_exprs: IntoExpr,
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.select(*exprs, **named_exprs),
+        )
+
+    def _extract_compliant(self, arg: Any) -> Any:
+        from narwhals.expression import Expr
+        from narwhals.series import Series
+
+        if isinstance(arg, BaseFrame):
+            return arg._compliant_frame
+        if isinstance(arg, Series):
+            return arg._compliant_series
+        if isinstance(arg, Expr):
+            return arg._call(self.__narwhals_namespace__())
+        if get_polars() is not None and "polars" in str(type(arg)):
+            msg = (
+                f"Expected Narwhals object, got: {type(arg)}.\n\n"
+                "Perhaps you:\n"
+                "- Forgot a `nw.from_native` somewhere?\n"
+                "- Used `pl.col` instead of `nw.col`?"
+            )
+            raise TypeError(msg)
+        return arg
+
+    def with_row_index(self, name: str = "index") -> Self:
+        if self._is_polars and self._backend_version < (0, 20, 4):  # pragma: no cover
+            return self._from_compliant_dataframe(
+                self._compliant_frame.with_row_count(name),
+            )
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_row_index(name),
+        )
+
+    @property
+    def columns(self) -> list[str]:
+        return self._compliant_frame.columns  # type: ignore[no-any-return]
+
+    def lazy(self) -> LazyFrame[Any]:
+        return LazyFrame(
+            self._compliant_frame.lazy(),
+            is_polars=self._is_polars,
+            backend_version=self._backend_version,
+        )
+
+    def head(self, n: int) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.head(n))
+
+    def __narwhals_namespace__(self) -> Any:
+        if self._is_polars:
+            return get_polars()
+        return self._compliant_frame.__narwhals_namespace__()
+
+    def with_columns(
+        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_columns(*exprs, **named_exprs),
+        )
 
 
 class DataFrame(BaseFrame[FrameT]):
