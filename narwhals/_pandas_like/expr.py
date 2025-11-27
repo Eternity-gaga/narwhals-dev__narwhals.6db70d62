@@ -207,7 +207,8 @@ class PandasLikeExpr:
             closed=closed,
         )
 
-    def is_null(self) -> Self:
+    def is_null(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "is_null")
 
     def fill_null(self, value: Any) -> Self:
@@ -239,6 +240,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "unique")
 
     def diff(self) -> Self:
+        """Compute the difference between consecutive elements in the series."""
         return reuse_series_implementation(self, "diff")
 
     def shift(self, n: int) -> Self:
