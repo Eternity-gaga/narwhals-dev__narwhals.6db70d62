@@ -445,17 +445,7 @@ def validate_indices(series: list[PandasLikeSeries]) -> list[Any]:
     idx = series[0]._native_series.index
     reindexed = [series[0]._native_series]
     for s in series[1:]:
-        if s._native_series.index is not idx:
-            reindexed.append(
-                set_axis(
-                    s._native_series,
-                    idx,
-                    implementation=s._implementation,
-                    backend_version=s._backend_version,
-                )
-            )
-        else:
-            reindexed.append(s._native_series)
+        pass
     return reindexed
 
 
