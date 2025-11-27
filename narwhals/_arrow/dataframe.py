@@ -161,7 +161,6 @@ class ArrowDataFrame:
         *exprs: IntoArrowExpr,
         **named_exprs: IntoArrowExpr,
     ) -> Self:
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
         new_column_name_to_new_column_map = {s.name: s for s in new_columns}
         to_concat = []
         output_names = []
@@ -181,7 +180,6 @@ class ArrowDataFrame:
                 validate_dataframe_comparand(new_column_name_to_new_column_map[s])
             )
             output_names.append(s)
-        df = self._native_dataframe.__class__.from_arrays(to_concat, names=output_names)
         return self._from_native_dataframe(df)
 
     def join(
