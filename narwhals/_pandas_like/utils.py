@@ -204,15 +204,13 @@ def native_series_from_iterable(
 
         return pd.Series(data, name=name, index=index, copy=False)
     if implementation is Implementation.CUDF:  # pragma: no cover
-        cudf = get_cudf()
 
         return cudf.Series(data, name=name, index=index)
     if implementation is Implementation.MODIN:  # pragma: no cover
         mpd = get_modin()
 
         return mpd.Series(data, name=name, index=index)
-    msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def set_axis(
