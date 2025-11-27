@@ -487,11 +487,7 @@ class PandasLikeDataFrame:
         return self._native_dataframe.to_numpy()
 
     def to_pandas(self) -> Any:
-        if self._implementation is Implementation.PANDAS:
-            return self._native_dataframe
-        if self._implementation is Implementation.MODIN:  # pragma: no cover
-            return self._native_dataframe._to_pandas()
-        return self._native_dataframe.to_pandas()  # pragma: no cover
+        return self._native_dataframe.to_pandas()
 
     def write_parquet(self, file: Any) -> Any:
         self._native_dataframe.to_parquet(file)
