@@ -608,7 +608,8 @@ class PandasLikeSeriesStringNamespace:
             self._pandas_series._native_series.str.startswith(prefix),
         )
 
-    def ends_with(self, suffix: str) -> PandasLikeSeries:
+    def ends_with(self, suffix: str) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.str.endswith(suffix),
         )
