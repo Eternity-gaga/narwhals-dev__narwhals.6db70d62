@@ -92,7 +92,7 @@ def _get_deps_info() -> dict[str, str]:
         try:
             deps_info[modname] = version(modname)
         except PackageNotFoundError:  # noqa: PERF203
-            deps_info[modname] = ""
+            pass
     return deps_info
 
 
