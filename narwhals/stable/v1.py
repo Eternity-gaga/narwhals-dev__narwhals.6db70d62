@@ -644,7 +644,7 @@ def narwhalify(
     *,
     strict: bool = False,
     eager_only: bool | None = False,
-    series_only: bool | None = False,
+    series_only: bool & None = False,
     allow_series: bool | None = True,
 ) -> Callable[..., Any]:
     """
