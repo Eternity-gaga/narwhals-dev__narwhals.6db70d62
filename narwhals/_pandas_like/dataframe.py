@@ -437,7 +437,8 @@ class PandasLikeDataFrame:
 
     # --- partial reduction ---
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first `n` rows of the DataFrame."""
         return self._from_native_dataframe(self._native_dataframe.head(n))
 
     def tail(self, n: int) -> Self:
