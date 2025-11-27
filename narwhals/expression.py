@@ -166,6 +166,45 @@ class Expr:
         )
 
     def __radd__(self, other: Any) -> Self:
+        """
+        Reverse addition operator.
+
+        This is called when the left operand does not support addition with this Expr.
+        For example, in `5 + expr`, this method would be called if `int.__add__` fails.
+
+        Arguments:
+            other: The value to add to this expression.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df_pl = pl.DataFrame({"a": [1, 2]})
+            >>> df_pd = pd.DataFrame({"a": [1, 2]})
+
+            We define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.select(5 + nw.col("a"))
+
+            We can then pass either pandas or polars to `func`:
+
+            >>> func(df_pd)
+               a
+            0  6
+            1  7
+            >>> func(df_pl)
+            shape: (2, 1)
+            ┌─────┐
+            │ a   │
+            │ --- │
+            │ i64 │
+            ╞═════╡
+            │ 6   │
+            │ 7   │
+            └─────┘
+        """
         return self.__class__(
             lambda plx: self._call(plx).__radd__(extract_native(plx, other))
         )
