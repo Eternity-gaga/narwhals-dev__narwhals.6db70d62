@@ -153,7 +153,8 @@ class PandasLikeExpr:
     def __rpow__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rpow__", other=other)
 
-    def __mod__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mod__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mod__", other=other)
 
     def __rmod__(self, other: Any) -> Self:
@@ -207,7 +208,8 @@ class PandasLikeExpr:
             closed=closed,
         )
 
-    def is_null(self) -> Self:
+    def is_null(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "is_null")
 
     def fill_null(self, value: Any) -> Self:
@@ -239,6 +241,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "unique")
 
     def diff(self) -> Self:
+        """Compute the difference between consecutive elements in the series."""
         return reuse_series_implementation(self, "diff")
 
     def shift(self, n: int) -> Self:
