@@ -278,13 +278,12 @@ class PandasLikeExpr:
                 )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
-            tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
 
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
