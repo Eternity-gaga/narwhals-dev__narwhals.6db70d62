@@ -99,11 +99,26 @@ class ArrowNamespace:
         self._backend_version = backend_version
 
     # --- selection ---
-    def col(self, *column_names: str | Iterable[str]) -> ArrowExpr:
+    def col(self, *column_names: (str | Iterable[str])) ->ArrowExpr:
+        """TODO: Implement this function"""
         from narwhals._arrow.expr import ArrowExpr
+        from narwhals._arrow.series import ArrowSeries
 
-        return ArrowExpr.from_column_names(
-            *flatten(column_names), backend_version=self._backend_version
+        flat_names = flatten(column_names)
+        return ArrowExpr(
+            lambda df: [
+                ArrowSeries(
+                    df._native_dataframe[column_name],
+                    name=column_name,
+                    backend_version=df._backend_version,
+                )
+                for column_name in flat_names
+            ],
+            depth=0,
+            function_name="col",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
         )
 
     def all(self) -> ArrowExpr:
