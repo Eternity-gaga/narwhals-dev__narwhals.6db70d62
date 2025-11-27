@@ -184,40 +184,35 @@ class ArrowDataFrame:
         df = self._native_dataframe.__class__.from_arrays(to_concat, names=output_names)
         return self._from_native_dataframe(df)
 
-    def join(
-        self,
-        other: Self,
-        *,
-        how: Literal["inner"] = "inner",
-        left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
-    ) -> Self:
-        if isinstance(left_on, str):
-            left_on = [left_on]
-        if isinstance(right_on, str):
-            right_on = [right_on]
-
-        if how == "cross":  # type: ignore[comparison-overlap]
-            raise NotImplementedError
-
-        if how == "anti":  # type: ignore[comparison-overlap]
-            raise NotImplementedError
-
-        if how == "semi":  # type: ignore[comparison-overlap]
-            raise NotImplementedError
-
-        if how == "left":  # type: ignore[comparison-overlap]
-            raise NotImplementedError
-
-        return self._from_native_dataframe(
-            self._native_dataframe.join(
-                other._native_dataframe,
-                keys=left_on,
-                right_keys=right_on,
-                join_type=how,
-                right_suffix="_right",
-            ),
+    def join(self, other: Self, *, how: Literal['inner']='inner', left_on: (str |
+        list[str] | None), right_on: (str | list[str] | None)) ->Self:
+        """Join two DataFrames together."""
+        pa = get_pyarrow()
+    
+        # Convert single string keys to lists
+        left_keys = [left_on] if isinstance(left_on, str) else left_on
+        right_keys = [right_on] if isinstance(right_on, str) else right_on
+    
+        # If keys are None, use all columns
+        if left_keys is None:
+            left_keys = self.columns
+        if right_keys is None:
+            right_keys = other.columns
+    
+        # Validate key lengths match
+        if len(left_keys) != len(right_keys):
+            raise ValueError("Length of left_on and right_on must match")
+    
+        # Perform the join
+        joined_table = pa.join(
+            self._native_dataframe,
+            other._native_dataframe,
+            keys=left_keys,
+            right_keys=right_keys,
+            join_type=how,
         )
+    
+        return self._from_native_dataframe(joined_table)
 
     def drop(self, *columns: str | Iterable[str]) -> Self:
         return self._from_native_dataframe(
