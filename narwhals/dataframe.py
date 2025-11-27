@@ -1935,10 +1935,10 @@ class LazyFrame(BaseFrame[FrameT]):
         elif is_polars and (
             (pl := get_polars()) is not None and isinstance(df, pl.LazyFrame)
         ):
-            self._compliant_frame = df
-        else:
             msg = f"Expected Polars LazyFrame or an object that implements `__narwhals_lazyframe__`, got: {type(df)}"
             raise TypeError(msg)
+        else:
+            self._compliant_frame = df
 
     def __repr__(self) -> str:  # pragma: no cover
         header = " Narwhals LazyFrame                            "
