@@ -284,7 +284,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
@@ -461,7 +461,11 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_nanoseconds"
         )
 
-    def to_string(self, format: str) -> PandasLikeExpr:  # noqa: A002
+    def to_string(self, format: str) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
-            self._expr, "dt", "to_string", format
+            self._expr, 
+            "dt", 
+            "to_string", 
+            format
         )
