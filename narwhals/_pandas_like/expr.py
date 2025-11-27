@@ -186,7 +186,8 @@ class PandasLikeExpr:
     def any(self) -> Self:
         return reuse_series_implementation(self, "any", returns_scalar=True)
 
-    def all(self) -> Self:
+    def all(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "all", returns_scalar=True)
 
     def max(self) -> Self:
@@ -301,6 +302,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self) -> Self:
+        """Return a boolean Series indicating whether each element is the last occurrence of a distinct value."""
         return reuse_series_implementation(self, "is_last_distinct")
 
     def quantile(
