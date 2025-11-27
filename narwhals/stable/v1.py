@@ -420,7 +420,12 @@ def _stableify(obj: NwDataFrame[IntoFrameT]) -> DataFrame[IntoFrameT]: ...
 @overload
 def _stableify(obj: NwLazyFrame[IntoFrameT]) -> LazyFrame[IntoFrameT]: ...
 @overload
-def _stableify(obj: NwSeries) -> Series: ...
+def _stableify(obj: NwSeries) ->Series:
+    return Series(
+        obj._compliant_series,
+        is_polars=obj._is_polars,
+        backend_version=obj._backend_version,
+    )
 @overload
 def _stableify(obj: NwExpr) -> Expr: ...
 @overload
