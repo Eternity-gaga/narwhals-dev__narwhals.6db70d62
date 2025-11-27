@@ -246,18 +246,12 @@ def translate_dtype(column: Any) -> DType:
         return dtypes.Int64()
     if str(dtype) in ("int32", "Int32", "Int32[pyarrow]", "int32[pyarrow]"):
         return dtypes.Int32()
-    if str(dtype) in ("int16", "Int16", "Int16[pyarrow]", "int16[pyarrow]"):
-        return dtypes.Int16()
-    if str(dtype) in ("int8", "Int8", "Int8[pyarrow]", "int8[pyarrow]"):
-        return dtypes.Int8()
     if str(dtype) in ("uint64", "UInt64", "UInt64[pyarrow]", "uint64[pyarrow]"):
         return dtypes.UInt64()
     if str(dtype) in ("uint32", "UInt32", "UInt32[pyarrow]", "uint32[pyarrow]"):
         return dtypes.UInt32()
     if str(dtype) in ("uint16", "UInt16", "UInt16[pyarrow]", "uint16[pyarrow]"):
         return dtypes.UInt16()
-    if str(dtype) in ("uint8", "UInt8", "UInt8[pyarrow]", "uint8[pyarrow]"):
-        return dtypes.UInt8()
     if str(dtype) in (
         "float64",
         "Float64",
@@ -266,14 +260,6 @@ def translate_dtype(column: Any) -> DType:
         "double[pyarrow]",
     ):
         return dtypes.Float64()
-    if str(dtype) in (
-        "float32",
-        "Float32",
-        "Float32[pyarrow]",
-        "float32[pyarrow]",
-        "float[pyarrow]",
-    ):
-        return dtypes.Float32()
     if str(dtype) in (
         "string",
         "string[python]",
@@ -285,9 +271,6 @@ def translate_dtype(column: Any) -> DType:
         return dtypes.Boolean()
     if str(dtype) in ("category",) or str(dtype).startswith("dictionary<"):
         return dtypes.Categorical()
-    if str(dtype).startswith("datetime64"):
-        # TODO(Unassigned): different time units and time zones
-        return dtypes.Datetime()
     if str(dtype).startswith("timedelta64") or str(dtype).startswith("duration"):
         # TODO(Unassigned): different time units
         return dtypes.Duration()
@@ -298,14 +281,6 @@ def translate_dtype(column: Any) -> DType:
     if str(dtype) == "date32[day][pyarrow]":
         return dtypes.Date()
     if str(dtype) == "object":
-        if (idx := column.first_valid_index()) is not None and isinstance(
-            column.loc[idx], str
-        ):
-            # Infer based on first non-missing value.
-            # For pandas pre 3.0, this isn't perfect.
-            # After pandas 3.0, pandas has a dedicated string dtype
-            # which is inferred by default.
-            return dtypes.String()
         return dtypes.Object()
     return dtypes.Unknown()
 
