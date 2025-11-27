@@ -299,7 +299,6 @@ class ArrowDataFrame:
         )
 
     def head(self, n: int) -> Self:
-        df = self._native_dataframe
         if n >= 0:
             return self._from_native_dataframe(df.slice(0, n))
         else:
