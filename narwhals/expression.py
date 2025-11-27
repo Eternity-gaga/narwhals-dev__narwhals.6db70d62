@@ -2115,8 +2115,8 @@ class ExprStringNamespace:
             lambda plx: self._expr._call(plx).str.to_datetime(format=format)
         )
 
-    def to_uppercase(self) -> Expr:
-        r"""
+    def to_uppercase(self) ->Expr:
+        """
         Transform string to uppercase variant.
 
         Notes:
