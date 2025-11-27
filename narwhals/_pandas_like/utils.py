@@ -107,7 +107,6 @@ def create_native_series(
         mpd = get_modin()
         series = mpd.Series(iterable, index=index, name="")
     elif implementation is Implementation.CUDF:
-        cudf = get_cudf()
         series = cudf.Series(iterable, index=index, name="")
     return PandasLikeSeries(
         series, implementation=implementation, backend_version=backend_version
