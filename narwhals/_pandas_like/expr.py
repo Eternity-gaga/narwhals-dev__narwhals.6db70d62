@@ -239,6 +239,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "unique")
 
     def diff(self) -> Self:
+        """Compute the difference between consecutive elements in the series."""
         return reuse_series_implementation(self, "diff")
 
     def shift(self, n: int) -> Self:
@@ -410,7 +411,8 @@ class PandasLikeExprDateTimeNamespace:
     def __init__(self, expr: PandasLikeExpr) -> None:
         self._expr = expr
 
-    def year(self) -> PandasLikeExpr:
+    def year(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "year")
 
     def month(self) -> PandasLikeExpr:
