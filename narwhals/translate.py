@@ -216,14 +216,9 @@ def from_native(
 ) -> Any: ...
 
 
-def from_native(  # noqa: PLR0915
-    native_object: Any,
-    *,
-    strict: bool = True,
-    eager_only: bool | None = None,
-    series_only: bool | None = None,
-    allow_series: bool | None = None,
-) -> Any:
+def from_native(native_object: Any, *, strict: bool=True, eager_only: (bool |
+    None)=None, series_only: (bool | None)=None, allow_series: (bool | None
+    )=None) ->Any:
     """
     Convert dataframe/series to Narwhals DataFrame, LazyFrame, or Series.
 
@@ -247,187 +242,88 @@ def from_native(  # noqa: PLR0915
     Returns:
         narwhals.DataFrame or narwhals.LazyFrame or narwhals.Series
     """
-    from narwhals._arrow.dataframe import ArrowDataFrame
-    from narwhals._arrow.series import ArrowSeries
-    from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-    from narwhals._pandas_like.series import PandasLikeSeries
-    from narwhals._pandas_like.utils import Implementation
     from narwhals.dataframe import DataFrame
     from narwhals.dataframe import LazyFrame
     from narwhals.series import Series
-    from narwhals.utils import parse_version
 
-    if series_only:
-        allow_series = True
-    # TODO(Unassigned): raise on invalid combinations
+    # Handle series conversion
+    if hasattr(native_object, '__narwhals_series__'):
+        if series_only is not None and not series_only:
+            if strict:
+                raise TypeError("Series input not allowed when series_only=False")
+            return native_object
+        return Series(native_object.__narwhals_series__())
 
-    if (pl := get_polars()) is not None and isinstance(native_object, pl.DataFrame):
-        if series_only:
-            msg = "Cannot only use `series_only` with polars.DataFrame"
-            raise TypeError(msg)
-        return DataFrame(
-            native_object,
-            is_polars=True,
-            backend_version=parse_version(pl.__version__),
-        )
-    elif (pl := get_polars()) is not None and isinstance(native_object, pl.LazyFrame):
-        if series_only:
-            msg = "Cannot only use `series_only` with polars.LazyFrame"
-            raise TypeError(msg)
+    # Handle dataframe/lazyframe conversion
+    if hasattr(native_object, '__narwhals_dataframe__'):
+        if series_only is not None and series_only:
+            if strict:
+                raise TypeError("DataFrame input not allowed when series_only=True")
+            return native_object
         if eager_only:
-            msg = "Cannot only use `eager_only` with polars.LazyFrame"
-            raise TypeError(msg)
-        return LazyFrame(
-            native_object,
-            is_polars=True,
-            backend_version=parse_version(pl.__version__),
-        )
-    elif (pd := get_pandas()) is not None and isinstance(native_object, pd.DataFrame):
-        if series_only:
-            msg = "Cannot only use `series_only` with dataframe"
-            raise TypeError(msg)
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                backend_version=parse_version(pd.__version__),
-                implementation=Implementation.PANDAS,
-            ),
-            is_polars=False,
-            backend_version=parse_version(pd.__version__),
-        )
-    elif (mpd := get_modin()) is not None and isinstance(native_object, mpd.DataFrame):
-        if series_only:
-            msg = "Cannot only use `series_only` with modin.DataFrame"
-            raise TypeError(msg)
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                implementation=Implementation.MODIN,
-                backend_version=parse_version(mpd.__version__),
-            ),
-            is_polars=False,
-            backend_version=parse_version(mpd.__version__),
-        )
-    elif (cudf := get_cudf()) is not None and isinstance(  # pragma: no cover
-        native_object, cudf.DataFrame
-    ):
-        if series_only:
-            msg = "Cannot only use `series_only` with modin.DataFrame"
-            raise TypeError(msg)
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                implementation=Implementation.CUDF,
-                backend_version=parse_version(cudf.__version__),
-            ),
-            is_polars=False,
-            backend_version=parse_version(cudf.__version__),
-        )
-    elif (pa := get_pyarrow()) is not None and isinstance(native_object, pa.Table):
-        if series_only:
-            msg = "Cannot only use `series_only` with arrow table"
-            raise TypeError(msg)
-        return DataFrame(
-            ArrowDataFrame(native_object, backend_version=parse_version(pa.__version__)),
-            is_polars=False,
-            backend_version=parse_version(pa.__version__),
-        )
-    elif hasattr(native_object, "__narwhals_dataframe__"):
-        if series_only:
-            msg = "Cannot only use `series_only` with dataframe"
-            raise TypeError(msg)
-        # placeholder (0,) version here, as we wouldn't use it in this case anyway.
-        return DataFrame(
-            native_object.__narwhals_dataframe__(),
-            is_polars=False,
-            backend_version=(0,),
-        )
-    elif hasattr(native_object, "__narwhals_lazyframe__"):
-        if series_only:
-            msg = "Cannot only use `series_only` with lazyframe"
-            raise TypeError(msg)
+            return DataFrame(native_object.__narwhals_dataframe__())
+        return DataFrame(native_object.__narwhals_dataframe__())
+
+    if hasattr(native_object, '__narwhals_lazyframe__'):
+        if series_only is not None and series_only:
+            if strict:
+                raise TypeError("LazyFrame input not allowed when series_only=True")
+            return native_object
         if eager_only:
-            msg = "Cannot only use `eager_only` with lazyframe"
-            raise TypeError(msg)
-        # placeholder (0,) version here, as we wouldn't use it in this case anyway.
-        return LazyFrame(
-            native_object.__narwhals_lazyframe__(),
-            is_polars=False,
-            backend_version=(0,),
-        )
-    elif (pl := get_polars()) is not None and isinstance(native_object, pl.Series):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            native_object,
-            is_polars=True,
-            backend_version=parse_version(pl.__version__),
-        )
-    elif (pd := get_pandas()) is not None and isinstance(native_object, pd.Series):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.PANDAS,
-                backend_version=parse_version(pd.__version__),
-            ),
-            is_polars=False,
-            backend_version=parse_version(pd.__version__),
-        )
-    elif (mpd := get_modin()) is not None and isinstance(native_object, mpd.Series):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.MODIN,
-                backend_version=parse_version(mpd.__version__),
-            ),
-            is_polars=False,
-            backend_version=parse_version(mpd.__version__),
-        )
-    elif (cudf := get_cudf()) is not None and isinstance(
-        native_object, cudf.Series
-    ):  # pragma: no cover
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.CUDF,
-                backend_version=parse_version(cudf.__version__),
-            ),
-            is_polars=False,
-            backend_version=parse_version(cudf.__version__),
-        )
-    elif (pa := get_pyarrow()) is not None and isinstance(native_object, pa.ChunkedArray):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            ArrowSeries(
-                native_object, backend_version=parse_version(pa.__version__), name=""
-            ),
-            is_polars=False,
-            backend_version=parse_version(pa.__version__),
-        )
-    elif hasattr(native_object, "__narwhals_series__"):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        # placeholder (0,) version here, as we wouldn't use it in this case anyway.
-        return Series(
-            native_object.__narwhals_series__(), backend_version=(0,), is_polars=False
-        )
-    elif strict:
-        msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_object)}"
-        raise TypeError(msg)
-    return native_object
+            if strict:
+                raise TypeError("LazyFrame input not allowed when eager_only=True")
+            return native_object
+        return LazyFrame(native_object.__narwhals_lazyframe__())
+
+    # Handle pandas/polars objects
+    pd = get_pandas()
+    pl = get_polars()
+    if pd is not None and isinstance(native_object, (pd.DataFrame, pd.Series)):
+        if isinstance(native_object, pd.Series):
+            if series_only is not None and not series_only:
+                if strict:
+                    raise TypeError("Series input not allowed when series_only=False")
+                return native_object
+            return Series(native_object)
+        else:  # DataFrame
+            if series_only is not None and series_only:
+                if strict:
+                    raise TypeError("DataFrame input not allowed when series_only=True")
+                return native_object
+            if eager_only is not None and not eager_only:
+                return DataFrame(native_object)
+            return DataFrame(native_object)
+
+    if pl is not None and isinstance(native_object, (pl.DataFrame, pl.LazyFrame, pl.Series)):
+        if isinstance(native_object, pl.Series):
+            if series_only is not None and not series_only:
+                if strict:
+                    raise TypeError("Series input not allowed when series_only=False")
+                return native_object
+            return Series(native_object)
+        elif isinstance(native_object, pl.DataFrame):
+            if series_only is not None and series_only:
+                if strict:
+                    raise TypeError("DataFrame input not allowed when series_only=True")
+                return native_object
+            if eager_only is not None and not eager_only:
+                return DataFrame(native_object)
+            return DataFrame(native_object)
+        else:  # LazyFrame
+            if series_only is not None and series_only:
+                if strict:
+                    raise TypeError("LazyFrame input not allowed when series_only=True")
+                return native_object
+            if eager_only:
+                if strict:
+                    raise TypeError("LazyFrame input not allowed when eager_only=True")
+                return native_object
+            return LazyFrame(native_object)
+
+    # Handle other cases
+    if not strict:
+        return native_object
+    raise TypeError(f"Cannot convert {type(native_object)} to Narwhals object")
 
 
 def get_native_namespace(obj: Any) -> Any:
