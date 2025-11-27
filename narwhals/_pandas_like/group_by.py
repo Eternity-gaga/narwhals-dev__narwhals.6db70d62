@@ -25,70 +25,49 @@ POLARS_TO_PANDAS_AGGREGATIONS = {
 
 
 class PandasLikeGroupBy:
+
     def __init__(self, df: PandasLikeDataFrame, keys: list[str]) -> None:
         self._df = df
-        self._keys = list(keys)
-        self._grouped = self._df._native_dataframe.groupby(
-            list(self._keys),
-            sort=False,
-            as_index=True,
-        )
+        self._keys = keys
+        self._grouped = df._dataframe.groupby(keys)
 
-    def agg(
-        self,
-        *aggs: IntoPandasLikeExpr,
-        **named_aggs: IntoPandasLikeExpr,
-    ) -> PandasLikeDataFrame:
+    def agg(self, *aggs: IntoPandasLikeExpr, **named_aggs: IntoPandasLikeExpr
+        ) -> PandasLikeDataFrame:
         exprs = parse_into_exprs(
             *aggs,
-            namespace=self._df.__narwhals_namespace__(),
             **named_aggs,
+            implementation=self._df._implementation,
+            backend_version=self._df._backend_version,
         )
-        implementation: Implementation = self._df._implementation
-        output_names: list[str] = copy(self._keys)
-        for expr in exprs:
-            if expr._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in group_by.agg.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
-            output_names.extend(expr._output_names)
-
         return agg_pandas(
             self._grouped,
             exprs,
             self._keys,
-            output_names,
+            [expr._output_name for expr in exprs],
             self._from_native_dataframe,
-            dataframe_is_empty=self._df._native_dataframe.empty,
-            implementation=implementation,
+            implementation=self._df._implementation,
             backend_version=self._df._backend_version,
+            dataframe_is_empty=len(self._df) == 0,
         )
 
-    def _from_native_dataframe(self, df: PandasLikeDataFrame) -> PandasLikeDataFrame:
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        return PandasLikeDataFrame(
+    def _from_native_dataframe(self, df: PandasLikeDataFrame
+        ) -> PandasLikeDataFrame:
+        return self._df.__class__(
             df,
             implementation=self._df._implementation,
             backend_version=self._df._backend_version,
         )
 
     def __iter__(self) -> Iterator[tuple[Any, PandasLikeDataFrame]]:
-        with warnings.catch_warnings():
-            # we already use `tupleify` above, so we're already opting in to
-            # the new behaviour
-            warnings.filterwarnings(
-                "ignore",
-                message="In a future version of pandas, a length 1 tuple will be returned",
-                category=FutureWarning,
+        for group_key, group_df in self._grouped:
+            if isinstance(group_key, tuple):
+                group_key = list(group_key)
+            else:
+                group_key = [group_key]
+            yield (
+                group_key[0] if len(group_key) == 1 else tuple(group_key),
+                self._from_native_dataframe(group_df),
             )
-            iterator = self._grouped.__iter__()
-        yield from (
-            (key, self._from_native_dataframe(sub_df)) for (key, sub_df) in iterator
-        )
 
 
 def agg_pandas(
