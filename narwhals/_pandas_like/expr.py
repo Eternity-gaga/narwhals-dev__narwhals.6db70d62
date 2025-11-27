@@ -52,7 +52,9 @@ class PandasLikeExpr:
 
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
-    def __narwhals_expr__(self) -> None: ...
+    def __narwhals_expr__(self) -> Self:
+        """Return the expression itself."""
+        return self
 
     @classmethod
     def from_column_names(
@@ -278,7 +280,6 @@ class PandasLikeExpr:
                 )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
-            tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
 
         return self.__class__(
