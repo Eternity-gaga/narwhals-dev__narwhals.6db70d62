@@ -225,24 +225,4 @@ class PandasLikeNamespace:
         how: str = "vertical",
     ) -> PandasLikeDataFrame:
         dfs: list[Any] = [item._native_dataframe for item in items]
-        if how == "horizontal":
-            return PandasLikeDataFrame(
-                horizontal_concat(
-                    dfs,
-                    implementation=self._implementation,
-                    backend_version=self._backend_version,
-                ),
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        if how == "vertical":
-            return PandasLikeDataFrame(
-                vertical_concat(
-                    dfs,
-                    implementation=self._implementation,
-                    backend_version=self._backend_version,
-                ),
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
         raise NotImplementedError
