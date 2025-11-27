@@ -111,8 +111,8 @@ class PandasLikeDataFrame:
     def __getitem__(self, item: slice) -> PandasLikeDataFrame: ...
 
     def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
-    ) -> PandasLikeSeries | PandasLikeDataFrame:
+        self, item: tuple[Sequence[int], int | str] | str | slice | Sequence[int]
+    ) -> PandasLikeDataFrame | PandasLikeSeries:
         if isinstance(item, str):
             from narwhals._pandas_like.series import PandasLikeSeries
 
@@ -140,8 +140,8 @@ class PandasLikeDataFrame:
             )
 
         elif isinstance(item, (slice, Sequence)) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
+            isinstance(item, np.ndarray)
+            and (np := get_numpy()) is not None
             and item.ndim == 1
         ):
             return self._from_native_dataframe(self._native_dataframe.iloc[item])
