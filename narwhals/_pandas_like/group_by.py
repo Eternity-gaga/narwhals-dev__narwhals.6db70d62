@@ -120,9 +120,6 @@ def agg_pandas(
             if expr._depth == 0:
                 # e.g. agg(nw.len()) # noqa: ERA001
                 assert expr._output_names is not None
-                function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
-                    expr._function_name, expr._function_name
-                )
                 for output_name in expr._output_names:
                     simple_aggregations[output_name] = (keys[0], function_name)
                 continue
@@ -153,17 +150,6 @@ def agg_pandas(
         return from_dataframe(result_simple.loc[:, output_names])
 
     if dataframe_is_empty:
-        # Don't even attempt this, it's way too inconsistent across pandas versions.
-        msg = (
-            "No results for group-by aggregation.\n\n"
-            "Hint: you were probably trying to apply a non-elementary aggregation with a "
-            "pandas-like API.\n"
-            "Please rewrite your query such that group-by aggregations "
-            "are elementary. For example, instead of:\n\n"
-            "    df.group_by('a').agg(nw.col('b').round(2).mean())\n\n"
-            "use:\n\n"
-            "    df.with_columns(nw.col('b').round(2)).group_by('a').agg(nw.col('b').mean())\n\n"
-        )
         raise ValueError(msg)
 
     warnings.warn(
@@ -192,8 +178,6 @@ def agg_pandas(
     if implementation is Implementation.PANDAS and backend_version >= (2, 2):
         result_complex = grouped.apply(func, include_groups=False)
     else:  # pragma: no cover
-        result_complex = grouped.apply(func)
-
-    result = result_complex.reset_index()
+        pass
 
     return from_dataframe(result.loc[:, output_names])
