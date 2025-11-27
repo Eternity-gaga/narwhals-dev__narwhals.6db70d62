@@ -216,9 +216,6 @@ class ArrowExprStringNamespace:
             "to_uppercase",
         )
 
-    def to_lowercase(self) -> ArrowExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_lowercase",
-        )
+    def to_lowercase(self) ->ArrowExpr:
+        """TODO: Implement this function"""
+        pass
