@@ -85,14 +85,20 @@ def isinstance_or_issubclass(obj: Any, cls: Any) -> bool:
     return isinstance(obj, cls) or issubclass(obj, cls)
 
 
-def validate_same_library(items: Iterable[Any]) -> None:
-    if all(item._is_polars for item in items):
-        return
-    if all(hasattr(item._compliant_frame, "_implementation") for item in items) and (
-        len({item._compliant_frame._implementation for item in items}) == 1
-    ):
-        return
-    raise NotImplementedError("Cross-library comparisons aren't supported")
+def validate_same_library(items: Iterable[Any]) ->None:
+    """TODO: Implement this function"""
+    libraries = set()
+    for item in items:
+        if hasattr(item, '_compliant_frame'):
+            lib = item._compliant_frame.__module__.split('.')[0]
+            libraries.add(lib)
+        elif hasattr(item, '_compliant_series'):
+            lib = item._compliant_series.__module__.split('.')[0]
+            libraries.add(lib)
+    
+    if len(libraries) > 1:
+        raise ValueError(f"Items come from different libraries: {libraries}. "
+                        "All items must come from the same library.")
 
 
 def validate_laziness(items: Iterable[Any]) -> None:
