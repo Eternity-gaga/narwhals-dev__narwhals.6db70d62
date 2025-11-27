@@ -71,17 +71,16 @@ class MockDataFrame:
 
 
 class MockSeries:
-    # Make a little mock object so we can instantiate
-    # nw.DataFrame without having dataframe libraries
-    # installed
-    def __init__(self, series): ...
+
+    def __init__(self, series):
+        self._series = series
 
     def __narwhals_series__(self):
         return self
 
     @property
     def name(self):
-        return "a"
+        return ""
 
 
 if __name__ == "__main__":
