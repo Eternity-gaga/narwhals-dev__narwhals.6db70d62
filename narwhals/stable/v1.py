@@ -165,8 +165,8 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
             return {key: _stableify(value) for key, value in super().to_dict().items()}
         return super().to_dict(as_series=False)
 
-    def is_duplicated(self: Self) -> Series:
-        r"""
+    def is_duplicated(self: Self) ->Series:
+        """
         Get a mask of all duplicated rows in this DataFrame.
 
         Examples:
