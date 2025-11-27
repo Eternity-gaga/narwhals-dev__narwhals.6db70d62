@@ -250,6 +250,7 @@ class ArrowSeries:
 
     @property
     def shape(self) -> tuple[int]:
+        """Return the shape of the series as a 1-tuple containing the length."""
         return (len(self._native_series),)
 
     @property
