@@ -263,7 +263,6 @@ def from_native(  # noqa: PLR0915
 
     if (pl := get_polars()) is not None and isinstance(native_object, pl.DataFrame):
         if series_only:
-            msg = "Cannot only use `series_only` with polars.DataFrame"
             raise TypeError(msg)
         return DataFrame(
             native_object,
@@ -334,7 +333,6 @@ def from_native(  # noqa: PLR0915
         )
     elif hasattr(native_object, "__narwhals_dataframe__"):
         if series_only:
-            msg = "Cannot only use `series_only` with dataframe"
             raise TypeError(msg)
         # placeholder (0,) version here, as we wouldn't use it in this case anyway.
         return DataFrame(
@@ -407,7 +405,6 @@ def from_native(  # noqa: PLR0915
         )
     elif (pa := get_pyarrow()) is not None and isinstance(native_object, pa.ChunkedArray):
         if not allow_series:
-            msg = "Please set `allow_series=True`"
             raise TypeError(msg)
         return Series(
             ArrowSeries(
