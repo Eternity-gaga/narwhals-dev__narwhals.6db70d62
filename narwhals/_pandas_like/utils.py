@@ -317,8 +317,7 @@ def get_dtype_backend(dtype: Any, implementation: Implementation) -> str:
             return "pyarrow-nullable"
 
         try:
-            if isinstance(dtype, pd.core.dtypes.dtypes.BaseMaskedDtype):
-                return "pandas-nullable"
+            pass
         except AttributeError:  # pragma: no cover
             # defensive check for old pandas versions
             pass
