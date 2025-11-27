@@ -2081,7 +2081,7 @@ class LazyFrame(BaseFrame[FrameT]):
         """
         return super().drop_nulls()
 
-    def with_row_index(self, name: str = "index") -> Self:
+    def with_row_index(self, name: str='index') ->Self:
         """
         Insert column which enumerates rows.
 
