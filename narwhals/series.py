@@ -51,9 +51,18 @@ class Series:
         return self._compliant_series.__array__(dtype=dtype, copy=copy)
 
     def __getitem__(self, idx: int | slice) -> Any:
-        if isinstance(idx, int):
-            return self._compliant_series[idx]
-        return self._from_compliant_series(self._compliant_series[idx])
+            """Get value(s) by index or slice.
+
+            Args:
+                idx: Integer index or slice object.
+
+            Returns:
+                Scalar value if idx is integer, otherwise new Series if idx is slice.
+            """
+            result = self._compliant_series[idx]
+            if isinstance(idx, int):
+                return result
+            return self._from_compliant_series(result)
 
     def __native_namespace__(self) -> Any:
         if self._is_polars:
