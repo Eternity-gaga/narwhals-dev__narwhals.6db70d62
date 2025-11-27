@@ -418,11 +418,6 @@ class PandasLikeDataFrame:
                 suffixes=("", "_right"),
             )
             extra = []
-            for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
-                if right_key != left_key and right_key not in self.columns:
-                    extra.append(right_key)
-                elif right_key != left_key:
-                    extra.append(f"{right_key}_right")
             return self._from_native_dataframe(result_native.drop(columns=extra))
 
         return self._from_native_dataframe(
