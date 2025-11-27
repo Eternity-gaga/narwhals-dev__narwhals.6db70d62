@@ -261,13 +261,13 @@ class PandasLikeDataFrame:
             # Make sure to preserve column order
             for name in self._native_dataframe.columns:
                 if name in new_column_name_to_new_column_map:
+                    to_concat.append(self._native_dataframe.loc[:, name])
+                else:
                     to_concat.append(
                         validate_dataframe_comparand(
                             index, new_column_name_to_new_column_map.pop(name)
                         )
                     )
-                else:
-                    to_concat.append(self._native_dataframe.loc[:, name])
             to_concat.extend(
                 validate_dataframe_comparand(index, new_column_name_to_new_column_map[s])
                 for s in new_column_name_to_new_column_map
