@@ -165,8 +165,8 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
             return {key: _stableify(value) for key, value in super().to_dict().items()}
         return super().to_dict(as_series=False)
 
-    def is_duplicated(self: Self) -> Series:
-        r"""
+    def is_duplicated(self: Self) ->Series:
+        """
         Get a mask of all duplicated rows in this DataFrame.
 
         Examples:
@@ -428,7 +428,7 @@ def _stableify(obj: Any) -> Any: ...
 
 
 def _stableify(
-    obj: NwDataFrame[IntoFrameT] | NwLazyFrame[IntoFrameT] | NwSeries | NwExpr | Any,
+    obj: Any | NwLazyFrame[IntoFrameT] | NwDataFrame[IntoFrameT] | NwSeries | NwExpr,
 ) -> DataFrame[IntoFrameT] | LazyFrame[IntoFrameT] | Series | Expr | Any:
     if isinstance(obj, NwDataFrame):
         return DataFrame(
