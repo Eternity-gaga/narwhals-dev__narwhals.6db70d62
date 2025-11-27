@@ -1921,23 +1921,16 @@ class LazyFrame(BaseFrame[FrameT]):
     `narwhals.from_native`.
     """
 
-    def __init__(
-        self,
-        df: Any,
-        *,
-        is_polars: bool,
-        backend_version: tuple[int, ...],
-    ) -> None:
+    def __init__(self, df: Any, *, is_polars: bool, backend_version: tuple[int,
+        ...]) ->None:
         self._is_polars = is_polars
         self._backend_version = backend_version
-        if hasattr(df, "__narwhals_lazyframe__"):
-            self._compliant_frame: Any = df.__narwhals_lazyframe__()
-        elif is_polars and (
-            (pl := get_polars()) is not None and isinstance(df, pl.LazyFrame)
-        ):
+        if hasattr(df, "__narwhals_dataframe__"):
+            self._compliant_frame: Any = df.__narwhals_dataframe__()
+        elif is_polars and isinstance(df, get_polars().LazyFrame):
             self._compliant_frame = df
         else:
-            msg = f"Expected Polars LazyFrame or an object that implements `__narwhals_lazyframe__`, got: {type(df)}"
+            msg = f"Expected Polars LazyFrame or an object which implements `__narwhals_dataframe__`, got: {type(df)}"
             raise TypeError(msg)
 
     def __repr__(self) -> str:  # pragma: no cover
