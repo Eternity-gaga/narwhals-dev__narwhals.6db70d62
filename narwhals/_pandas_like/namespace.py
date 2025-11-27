@@ -202,13 +202,11 @@ class PandasLikeNamespace:
         )
 
     # --- horizontal ---
-    def sum_horizontal(self, *exprs: IntoPandasLikeExpr) -> PandasLikeExpr:
+    def sum_horizontal(self, *exprs: IntoPandasLikeExpr) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reduce(
             lambda x, y: x + y,
-            parse_into_exprs(
-                *exprs,
-                namespace=self,
-            ),
+            parse_into_exprs(*exprs, namespace=self),
         )
 
     def all_horizontal(self, *exprs: IntoPandasLikeExpr) -> PandasLikeExpr:
