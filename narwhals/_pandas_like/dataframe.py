@@ -206,8 +206,9 @@ class PandasLikeDataFrame:
         )
         return self._from_native_dataframe(df)
 
-    def drop_nulls(self) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.dropna(axis=0))
+    def drop_nulls(self) ->Self:
+        """Drop all rows that contain null values."""
+        return self._from_native_dataframe(self._native_dataframe.dropna())
 
     def with_row_index(self, name: str) -> Self:
         row_index = create_native_series(
