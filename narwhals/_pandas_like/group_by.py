@@ -175,13 +175,13 @@ def agg_pandas(
     )
 
     def func(df: Any) -> Any:
-        out_group = []
         out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
             for result_keys in results_keys:
                 out_group.append(result_keys._native_series.iloc[0])
                 out_names.append(result_keys.name)
+        out_group = []
         return native_series_from_iterable(
             out_group,
             index=out_names,
