@@ -113,7 +113,8 @@ class ArrowExpr:
     def __rsub__(self, other: ArrowExpr | Any) -> Self:
         return reuse_series_implementation(self, "__rsub__", other)
 
-    def __mul__(self, other: ArrowExpr | Any) -> Self:
+    def __mul__(self, other: (ArrowExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mul__", other)
 
     def __rmul__(self, other: ArrowExpr | Any) -> Self:
