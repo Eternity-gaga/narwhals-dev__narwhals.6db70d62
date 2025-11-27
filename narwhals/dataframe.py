@@ -2465,8 +2465,8 @@ class LazyFrame(BaseFrame[FrameT]):
         """
         return super().rename(mapping)
 
-    def head(self, n: int = 5) -> Self:
-        r"""
+    def head(self, n: int=5) ->Self:
+        """
         Get the first `n` rows.
 
         Arguments:
@@ -2520,7 +2520,7 @@ class LazyFrame(BaseFrame[FrameT]):
             │ 3   ┆ 9   │
             └─────┴─────┘
         """
-        return super().head(n)
+        return self._from_compliant_dataframe(self._compliant_frame.head(n))
 
     def tail(self, n: int = 5) -> Self:
         r"""
