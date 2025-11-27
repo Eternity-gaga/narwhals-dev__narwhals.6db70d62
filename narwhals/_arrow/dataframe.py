@@ -32,9 +32,9 @@ class ArrowDataFrame:
         self._implementation = "arrow"  # for compatibility with PandasLikeDataFrame
         self._backend_version = backend_version
 
-    def __narwhals_namespace__(self) -> ArrowNamespace:
+    def __narwhals_namespace__(self) ->ArrowNamespace:
+        """TODO: Implement this function"""
         from narwhals._arrow.namespace import ArrowNamespace
-
         return ArrowNamespace(backend_version=self._backend_version)
 
     def __native_namespace__(self) -> Any:
