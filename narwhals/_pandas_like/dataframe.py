@@ -35,18 +35,6 @@ if TYPE_CHECKING:
 
 
 class PandasLikeDataFrame:
-    # --- not in the spec ---
-    def __init__(
-        self,
-        native_dataframe: Any,
-        *,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-    ) -> None:
-        self._validate_columns(native_dataframe.columns)
-        self._native_dataframe = native_dataframe
-        self._implementation = implementation
-        self._backend_version = backend_version
 
     def __narwhals_dataframe__(self) -> Self:
         return self
@@ -100,9 +88,6 @@ class PandasLikeDataFrame:
 
     @overload
     def __getitem__(self, item: tuple[Sequence[int], str | int]) -> PandasLikeSeries: ...  # type: ignore[overload-overlap]
-
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> PandasLikeDataFrame: ...
 
     @overload
     def __getitem__(self, item: str) -> PandasLikeSeries: ...
@@ -313,15 +298,6 @@ class PandasLikeDataFrame:
             self._native_dataframe,
             implementation=self._implementation,
             backend_version=self._backend_version,
-        )
-
-    # --- actions ---
-    def group_by(self, *keys: str | Iterable[str]) -> PandasLikeGroupBy:
-        from narwhals._pandas_like.group_by import PandasLikeGroupBy
-
-        return PandasLikeGroupBy(
-            self,
-            flatten(keys),
         )
 
     def join(
