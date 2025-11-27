@@ -186,7 +186,8 @@ class PandasLikeExpr:
     def any(self) -> Self:
         return reuse_series_implementation(self, "any", returns_scalar=True)
 
-    def all(self) -> Self:
+    def all(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "all", returns_scalar=True)
 
     def max(self) -> Self:
@@ -270,13 +271,6 @@ class PandasLikeExpr:
 
     def over(self, keys: list[str]) -> Self:
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
             tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
