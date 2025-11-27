@@ -2826,7 +2826,7 @@ class SeriesDateTimeNamespace:
             self._narwhals_series._compliant_series.dt.total_minutes()
         )
 
-    def total_seconds(self) -> Series:
+    def total_seconds(self) ->Series:
         """
         Get total seconds.
 
