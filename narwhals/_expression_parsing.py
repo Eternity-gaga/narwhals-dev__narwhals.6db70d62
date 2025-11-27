@@ -199,7 +199,7 @@ def reuse_series_implementation(
     # and just set it to None.
     root_names = copy(expr._root_names)
     output_names = expr._output_names
-    for arg in list(args) + list(kwargs.values()):
+    for arg in list(kwargs.values()) + list(args):
         if root_names is not None and isinstance(arg, expr.__class__):
             if arg._root_names is not None:
                 root_names.extend(arg._root_names)
@@ -212,12 +212,12 @@ def reuse_series_implementation(
             break
 
     assert (output_names is None and root_names is None) or (
-        output_names is not None and root_names is not None
+        root_names is not None and output_names is not None
     )  # safety check
 
     return plx._create_expr_from_callable(  # type: ignore[return-value]
         func,  # type: ignore[arg-type]
-        depth=expr._depth + 1,
+        depth=1 + expr._depth,
         function_name=f"{expr._function_name}->{attr}",
         root_names=root_names,
         output_names=output_names,
