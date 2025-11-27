@@ -139,9 +139,11 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.power(other, ser))
 
-    def filter(self, other: Any) -> Self:
+    def filter(self, other: Any) ->Self:
+        """TODO: Implement this function"""
+        pc = get_pyarrow_compute()
         other = validate_column_comparand(other)
-        return self._from_native_series(self._native_series.filter(other))
+        return self._from_native_series(pc.filter(self._native_series, other))
 
     def mean(self) -> int:
         pc = get_pyarrow_compute()
