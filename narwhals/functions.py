@@ -40,7 +40,7 @@ def concat(
     )
 
 
-def _get_sys_info() -> dict[str, str]:
+def _get_sys_info() ->dict[str, str]:
     """System information
 
     Returns system and Python version information
@@ -48,15 +48,16 @@ def _get_sys_info() -> dict[str, str]:
     Copied from sklearn
 
     """
-    python = sys.version.replace("\n", " ")
-
-    blob = [
-        ("python", python),
-        ("executable", sys.executable),
-        ("machine", platform.platform()),
-    ]
-
-    return dict(blob)
+    """TODO: Implement this function"""
+    return {
+        "python": sys.version.replace("\n", " "),
+        "executable": sys.executable,
+        "OS": platform.platform(),
+        "OS-release": platform.release(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "CPU cores": str(platform.processor_count()),
+    }
 
 
 def _get_deps_info() -> dict[str, str]:
