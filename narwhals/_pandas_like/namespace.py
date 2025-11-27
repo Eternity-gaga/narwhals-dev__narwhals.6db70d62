@@ -44,9 +44,12 @@ class PandasLikeNamespace:
     Date = dtypes.Date
 
     @property
+    @property
     def selectors(self) -> PandasSelectorNamespace:
+        """TODO: Implement this function"""
         return PandasSelectorNamespace(
-            implementation=self._implementation, backend_version=self._backend_version
+            implementation=self._implementation,
+            backend_version=self._backend_version,
         )
 
     # --- not in spec ---
