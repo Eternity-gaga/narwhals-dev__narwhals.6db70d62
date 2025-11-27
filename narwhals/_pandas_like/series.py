@@ -118,11 +118,6 @@ class PandasLikeSeries:
             return self._native_series.iloc[idx]
         return self._from_native_series(self._native_series.iloc[idx])
 
-    def _rename(self, series: Any, name: str) -> Any:
-        if self._use_copy_false:
-            return series.rename(name, copy=False)
-        return series.rename(name)  # pragma: no cover
-
     def _from_native_series(self, series: Any) -> Self:
         return self.__class__(
             series,
@@ -185,15 +180,6 @@ class PandasLikeSeries:
                 raise ValueError(msg)
             return self._native_series.iloc[0]
         return self._native_series.iloc[index]
-
-    def to_frame(self) -> Any:
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        return PandasLikeDataFrame(
-            self._native_series.to_frame(),
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
 
     def to_list(self) -> Any:
         return self._native_series.to_list()
@@ -326,11 +312,6 @@ class PandasLikeSeries:
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__rfloordiv__(other), ser.name))
 
-    def __pow__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__pow__(other), ser.name))
-
     def __rpow__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
@@ -361,10 +342,6 @@ class PandasLikeSeries:
     def all(self) -> Any:
         ser = self._native_series
         return ser.all()
-
-    def min(self) -> Any:
-        ser = self._native_series
-        return ser.min()
 
     def max(self) -> Any:
         ser = self._native_series
@@ -425,16 +402,6 @@ class PandasLikeSeries:
 
     def abs(self) -> PandasLikeSeries:
         return self._from_native_series(self._native_series.abs())
-
-    def cum_sum(self) -> PandasLikeSeries:
-        return self._from_native_series(self._native_series.cumsum())
-
-    def unique(self) -> PandasLikeSeries:
-        return self._from_native_series(
-            self._native_series.__class__(
-                self._native_series.unique(), name=self._native_series.name
-            )
-        )
 
     def diff(self) -> PandasLikeSeries:
         return self._from_native_series(self._native_series.diff())
@@ -520,9 +487,6 @@ class PandasLikeSeries:
     def null_count(self: Self) -> int:
         return self._native_series.isna().sum()  # type: ignore[no-any-return]
 
-    def is_first_distinct(self: Self) -> Self:
-        return self._from_native_series(~self._native_series.duplicated(keep="first"))
-
     def is_last_distinct(self: Self) -> Self:
         return self._from_native_series(~self._native_series.duplicated(keep="last"))
 
@@ -536,35 +500,12 @@ class PandasLikeSeries:
         else:
             return self._native_series.is_monotonic_increasing  # type: ignore[no-any-return]
 
-    def value_counts(self: Self, *, sort: bool = False, parallel: bool = False) -> Any:  # noqa: ARG002
-        """Parallel is unused, exists for compatibility"""
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        name_ = "index" if self._native_series.name is None else self._native_series.name
-        val_count = self._native_series.value_counts(
-            dropna=False, sort=False
-        ).reset_index()
-        val_count.columns = [name_, "count"]
-        if sort:
-            val_count = val_count.sort_values(name_)
-
-        return PandasLikeDataFrame(
-            val_count,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-
     def quantile(
         self: Self,
         quantile: float,
         interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
     ) -> Any:
         return self._native_series.quantile(q=quantile, interpolation=interpolation)
-
-    def zip_with(self: Self, mask: Any, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        res = ser.where(mask._native_series, other._native_series)
-        return self._from_native_series(res)
 
     def head(self: Self, n: int) -> Self:
         return self._from_native_series(self._native_series.head(n))
