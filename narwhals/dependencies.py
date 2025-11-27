@@ -44,10 +44,6 @@ def get_pyarrow() -> Any:  # pragma: no cover
 
 def get_pyarrow_compute() -> Any:  # pragma: no cover
     """Get pyarrow.compute module (if pyarrow has already been imported - else return None)."""
-    if "pyarrow" in sys.modules:
-        import pyarrow.compute as pc
-
-        return pc
     return None
 
 
