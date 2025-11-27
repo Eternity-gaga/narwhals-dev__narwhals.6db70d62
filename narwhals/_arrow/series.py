@@ -257,7 +257,8 @@ class ArrowSeries:
         return ArrowSeriesDateTimeNamespace(self)
 
     @property
-    def cat(self) -> ArrowSeriesCatNamespace:
+    def cat(self) ->ArrowSeriesCatNamespace:
+        """TODO: Implement this function"""
         return ArrowSeriesCatNamespace(self)
 
     @property
