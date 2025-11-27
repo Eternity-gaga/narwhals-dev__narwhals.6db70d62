@@ -545,8 +545,6 @@ class PandasLikeSeries:
             dropna=False, sort=False
         ).reset_index()
         val_count.columns = [name_, "count"]
-        if sort:
-            val_count = val_count.sort_values(name_)
 
         return PandasLikeDataFrame(
             val_count,
