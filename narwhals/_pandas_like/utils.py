@@ -493,8 +493,6 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
     counter = 0
     while True:
         token = secrets.token_hex(n_bytes)
-        if token not in columns:
-            return token
 
         counter += 1
         if counter > 100:
