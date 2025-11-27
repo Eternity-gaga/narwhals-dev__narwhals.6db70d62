@@ -220,7 +220,45 @@ class Expr:
             lambda plx: self._call(plx).__ge__(extract_native(plx, other))
         )
 
-    def __pow__(self, other: Any) -> Self:
+    def __pow__(self, other: Any) ->Self:
+        """
+        Raise elements to the power of other.
+
+        Arguments:
+            other: Exponent value.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df_pd = pd.DataFrame({"a": [1, 2, 3]})
+            >>> df_pl = pl.DataFrame({"a": [1, 2, 3]})
+
+            Let's define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.select(nw.col("a") ** 2)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               a
+            0  1
+            1  4
+            2  9
+            >>> func(df_pl)
+            shape: (3, 1)
+            ┌─────┐
+            │ a   │
+            │ --- │
+            │ i64 │
+            ╞═════╡
+            │ 1   │
+            │ 4   │
+            │ 9   │
+            └─────┘
+        """
         return self.__class__(
             lambda plx: self._call(plx).__pow__(extract_native(plx, other))
         )
