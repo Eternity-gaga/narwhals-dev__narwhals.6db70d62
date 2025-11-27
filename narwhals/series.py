@@ -61,9 +61,9 @@ class Series:
         return self._compliant_series.__native_namespace__()
 
     def __narwhals_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._compliant_series.__narwhals_namespace__()
+        """Return the Narwhals namespace/module containing Narwhals-specific functionality."""
+        import narwhals
+        return narwhals
 
     @property
     def shape(self) -> tuple[int]:
