@@ -150,7 +150,8 @@ class ArrowExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def cum_sum(self) -> Self:
+    def cum_sum(self) ->Self:
+        """Compute the cumulative sum of the series."""
         return reuse_series_implementation(self, "cum_sum")
 
     def any(self) -> Self:
