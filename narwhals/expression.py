@@ -906,7 +906,7 @@ class Expr:
             lambda plx: self._call(plx).is_between(lower_bound, upper_bound, closed)
         )
 
-    def is_in(self, other: Any) -> Self:
+    def is_in(self, other: Any) ->Self:
         """
         Check if elements of this expression are present in the other iterable.
 
@@ -948,12 +948,9 @@ class Expr:
             │ 10  ┆ false │
             └─────┴───────┘
         """
-        if isinstance(other, Iterable) and not isinstance(other, (str, bytes)):
-            return self.__class__(lambda plx: self._call(plx).is_in(other))
-        else:
-            raise NotImplementedError(
-                "Narwhals `is_in` doesn't accept expressions as an argument, as opposed to Polars. You should provide an iterable instead."
-            )
+        return self.__class__(
+            lambda plx: self._call(plx).is_in(extract_native(plx, other))
+        )
 
     def filter(self, *predicates: Any) -> Self:
         """
