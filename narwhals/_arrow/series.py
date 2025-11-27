@@ -133,7 +133,8 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.power(ser, other))
 
-    def __rpow__(self, other: Any) -> Self:
+    def __rpow__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         pc = get_pyarrow_compute()
         ser = self._native_series
         other = validate_column_comparand(other)
