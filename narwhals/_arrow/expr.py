@@ -95,7 +95,8 @@ class ArrowExpr:
     def __lt__(self, other: ArrowExpr | Any) -> Self:
         return reuse_series_implementation(self, "__lt__", other=other)
 
-    def __and__(self, other: ArrowExpr | bool | Any) -> Self:
+    def __and__(self, other: (ArrowExpr | bool | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__and__", other=other)
 
     def __or__(self, other: ArrowExpr | bool | Any) -> Self:
