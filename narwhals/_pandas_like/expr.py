@@ -196,15 +196,21 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """Check if values are between lower_bound and upper_bound.
+    
+        Args:
+            lower_bound: The lower bound to compare against
+            upper_bound: The upper bound to compare against
+            closed: Which bounds are inclusive. Can be 'both', 'left', 'right', or 'neither'
+        """
         return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
+            self, 
+            "is_between", 
+            lower_bound=lower_bound, 
+            upper_bound=upper_bound, 
+            closed=closed
         )
 
     def is_null(self) -> Self:
