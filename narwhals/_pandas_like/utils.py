@@ -225,9 +225,9 @@ def set_axis(
     if implementation is Implementation.PANDAS and backend_version < (
         1,
     ):  # pragma: no cover
-        kwargs = {"inplace": False}
+        pass
     else:
-        kwargs = {}
+        pass
     if implementation is Implementation.PANDAS and backend_version >= (
         1,
         5,
@@ -235,7 +235,7 @@ def set_axis(
         kwargs["copy"] = False
     else:  # pragma: no cover
         pass
-    return obj.set_axis(index, axis=0, **kwargs)  # type: ignore[no-any-return, attr-defined]
+    return obj.set_axis(index, axis=0, **kwargs)
 
 
 def translate_dtype(column: Any) -> DType:
