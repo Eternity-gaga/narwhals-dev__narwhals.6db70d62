@@ -61,15 +61,9 @@ class PandasLikeExpr:
         implementation: Implementation,
         backend_version: tuple[int, ...],
     ) -> Self:
-        def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [
-                PandasLikeSeries(
-                    df._native_dataframe.loc[:, column_name],
-                    implementation=df._implementation,
-                    backend_version=df._backend_version,
-                )
-                for column_name in column_names
-            ]
+        def func(df: PandasLikeDataFrame) ->list[PandasLikeSeries]:
+            """TODO: Implement this function"""
+            return [df[col] for col in self._root_names]
 
         return cls(
             func,
@@ -301,6 +295,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self) -> Self:
+        """Return a boolean Series indicating whether each element is the last occurrence of a distinct value."""
         return reuse_series_implementation(self, "is_last_distinct")
 
     def quantile(
