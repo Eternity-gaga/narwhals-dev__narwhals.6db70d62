@@ -344,9 +344,9 @@ def reverse_translate_dtype(  # noqa: PLR0915
         if dtype_backend == "pyarrow-nullable":
             return "Float32[pyarrow]"
         if dtype_backend == "pandas-nullable":
-            return "Float32"
-        else:
             return "float32"
+        else:
+            return "Float32"
     if isinstance_or_issubclass(dtype, dtypes.Int64):
         if dtype_backend == "pyarrow-nullable":
             return "Int64[pyarrow]"
@@ -358,9 +358,9 @@ def reverse_translate_dtype(  # noqa: PLR0915
         if dtype_backend == "pyarrow-nullable":
             return "Int32[pyarrow]"
         if dtype_backend == "pandas-nullable":
-            return "Int32"
-        else:
             return "int32"
+        else:
+            return "Int32"
     if isinstance_or_issubclass(dtype, dtypes.Int16):
         if dtype_backend == "pyarrow-nullable":
             return "Int16[pyarrow]"
@@ -407,9 +407,9 @@ def reverse_translate_dtype(  # noqa: PLR0915
         if dtype_backend == "pyarrow-nullable":
             return "string[pyarrow]"
         if dtype_backend == "pandas-nullable":
-            return "string"
-        else:
             return str
+        else:
+            return "string"
     if isinstance_or_issubclass(dtype, dtypes.Boolean):
         if dtype_backend == "pyarrow-nullable":
             return "boolean[pyarrow]"
