@@ -186,7 +186,8 @@ class PandasLikeExpr:
     def any(self) -> Self:
         return reuse_series_implementation(self, "any", returns_scalar=True)
 
-    def all(self) -> Self:
+    def all(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "all", returns_scalar=True)
 
     def max(self) -> Self:
