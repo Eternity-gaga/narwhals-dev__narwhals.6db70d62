@@ -22,12 +22,9 @@ def run_common(session: Session, coverage_threshold: float) -> None:
 
 
 @nox.session(python=PYTHON_VERSIONS)  # type: ignore[misc]
-def pytest_coverage(session: Session) -> None:
-    coverage_threshold = 90 if session.python == "3.8" else 100
-
-    session.install("modin[dask]")
-
-    run_common(session, coverage_threshold)
+def pytest_coverage(session: Session) ->None:
+    """Run pytest with coverage checking for all supported Python versions."""
+    run_common(session, coverage_threshold=100)
 
 
 @nox.session(python=PYTHON_VERSIONS[0])  # type: ignore[misc]
