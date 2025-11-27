@@ -187,6 +187,7 @@ class PandasLikeSeries:
         return self._native_series.iloc[index]
 
     def to_frame(self) -> Any:
+        """Convert the Series to a DataFrame with a single column."""
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
 
         return PandasLikeDataFrame(
