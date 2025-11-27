@@ -167,9 +167,9 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame[Any]) -> T:
                 ]
             )
         )
-    if isinstance(
+    if isinstance(getattr(rhs_any, "_compliant_frame", None), PandasLikeDataFrame) and isinstance(
         getattr(lhs_any, "_compliant_series", None), PandasLikeSeries
-    ) and isinstance(getattr(rhs_any, "_compliant_frame", None), PandasLikeDataFrame):
+    ):
         _validate_index(lhs_any._compliant_series._native_series.index)
         _validate_index(rhs_any._compliant_frame._native_dataframe.index)
         return lhs_any._from_compliant_series(  # type: ignore[no-any-return]
