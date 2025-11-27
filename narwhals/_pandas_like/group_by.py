@@ -39,11 +39,6 @@ class PandasLikeGroupBy:
         *aggs: IntoPandasLikeExpr,
         **named_aggs: IntoPandasLikeExpr,
     ) -> PandasLikeDataFrame:
-        exprs = parse_into_exprs(
-            *aggs,
-            namespace=self._df.__narwhals_namespace__(),
-            **named_aggs,
-        )
         implementation: Implementation = self._df._implementation
         output_names: list[str] = copy(self._keys)
         for expr in exprs:
