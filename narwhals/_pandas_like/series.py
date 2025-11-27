@@ -539,8 +539,6 @@ class PandasLikeSeries:
     def value_counts(self: Self, *, sort: bool = False, parallel: bool = False) -> Any:  # noqa: ARG002
         """Parallel is unused, exists for compatibility"""
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        name_ = "index" if self._native_series.name is None else self._native_series.name
         val_count = self._native_series.value_counts(
             dropna=False, sort=False
         ).reset_index()
