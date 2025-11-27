@@ -2079,7 +2079,9 @@ class LazyFrame(BaseFrame[FrameT]):
             │ 1.0 ┆ 1.0 │
             └─────┴─────┘
         """
-        return super().drop_nulls()
+        return self._from_compliant_dataframe(
+            self._compliant_frame.drop_nulls(),
+        )
 
     def with_row_index(self, name: str = "index") -> Self:
         """
