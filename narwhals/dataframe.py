@@ -1178,7 +1178,7 @@ class DataFrame(BaseFrame[FrameT]):
 
         return super().head(n)
 
-    def tail(self, n: int = 5) -> Self:
+    def tail(self, n: int=5) ->Self:
         """
         Get the last `n` rows.
 
@@ -1223,7 +1223,7 @@ class DataFrame(BaseFrame[FrameT]):
             │ 5   ┆ 10  ┆ e   │
             └─────┴─────┴─────┘
         """
-        return super().tail(n)
+        return self._from_compliant_dataframe(self._compliant_frame.tail(n))
 
     def drop(self, *columns: str | Iterable[str]) -> Self:
         """
