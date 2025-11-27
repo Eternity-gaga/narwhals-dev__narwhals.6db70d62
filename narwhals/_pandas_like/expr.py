@@ -47,9 +47,9 @@ class PandasLikeExpr:
             f"output_names={self._output_names}"
         )
 
-    def __narwhals_namespace__(self) -> PandasLikeNamespace:
+    def __narwhals_namespace__(self) ->PandasLikeNamespace:
+        """TODO: Implement this function"""
         from narwhals._pandas_like.namespace import PandasLikeNamespace
-
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
     def __narwhals_expr__(self) -> None: ...
@@ -301,6 +301,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self) -> Self:
+        """Return a boolean Series indicating whether each element is the last occurrence of a distinct value."""
         return reuse_series_implementation(self, "is_last_distinct")
 
     def quantile(
