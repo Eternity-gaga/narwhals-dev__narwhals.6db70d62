@@ -1694,6 +1694,39 @@ class Expr:
 
     @property
     def cat(self) -> ExprCatNamespace:
+        """Return an instance of ExprCatNamespace to access categorical operations.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {"fruits": ["apple", "mango", "mango"]}
+            >>> df_pd = pd.DataFrame(data, dtype="category")
+            >>> df_pl = pl.DataFrame(data, schema={"fruits": pl.Categorical})
+
+            We define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.select(nw.col("fruits").cat.get_categories())
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+              fruits
+            0  apple
+            1  mango
+            >>> func(df_pl)
+            shape: (2, 1)
+            ┌────────┐
+            │ fruits │
+            │ ---    │
+            │ str    │
+            ╞════════╡
+            │ apple  │
+            │ mango  │
+            └────────┘
+        """
         return ExprCatNamespace(self)
 
 
