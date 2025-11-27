@@ -2747,7 +2747,7 @@ class SeriesDateTimeNamespace:
             self._narwhals_series._compliant_series.dt.nanosecond()
         )
 
-    def ordinal_day(self) -> Series:
+    def ordinal_day(self) ->Series:
         """
         Get ordinal day.
 
