@@ -2143,8 +2143,8 @@ class LazyFrame(BaseFrame[FrameT]):
         return super().schema
 
     @property
-    def columns(self) -> list[str]:
-        r"""
+    def columns(self) ->list[str]:
+        """
         Get column names.
 
         Examples:
@@ -2168,7 +2168,7 @@ class LazyFrame(BaseFrame[FrameT]):
             >>> func(lf_pl)  # doctest: +SKIP
             ['foo', 'bar', 'ham']
         """
-        return super().columns
+        return self._compliant_frame.columns  # type: ignore[no-any-return]
 
     def with_columns(
         self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
