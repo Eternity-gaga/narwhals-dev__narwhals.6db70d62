@@ -232,20 +232,6 @@ class DataFrame(BaseFrame[FrameT]):
     def __array__(self) -> np.ndarray:
         return self._compliant_frame.to_numpy()
 
-    def __repr__(self) -> str:  # pragma: no cover
-        header = " Narwhals DataFrame                            "
-        length = len(header)
-        return (
-            "┌"
-            + "─" * length
-            + "┐\n"
-            + f"|{header}|\n"
-            + "| Use `narwhals.to_native` to see native output |\n"
-            + "└"
-            + "─" * length
-            + "┘"
-        )
-
     def lazy(self) -> LazyFrame[Any]:
         """
         Lazify the DataFrame (if possible).
@@ -279,42 +265,6 @@ class DataFrame(BaseFrame[FrameT]):
             <LazyFrame ...>
         """
         return super().lazy()
-
-    def to_pandas(self) -> Any:
-        """
-        Convert this DataFrame to a pandas DataFrame.
-
-        Examples:
-            Construct pandas and Polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.to_pandas()
-            ...     return df
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-            >>> func(df_pl)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-        """
-        return self._compliant_frame.to_pandas()
 
     def write_parquet(self, file: str | Path | BytesIO) -> Any:
         """
@@ -464,9 +414,6 @@ class DataFrame(BaseFrame[FrameT]):
     @overload
     def __getitem__(self, item: str) -> Series: ...
 
-    @overload
-    def __getitem__(self, item: slice) -> Self: ...
-
     def __getitem__(
         self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
     ) -> Series | Self:
@@ -534,9 +481,6 @@ class DataFrame(BaseFrame[FrameT]):
         else:
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
-
-    @overload
-    def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
     @overload
     def to_dict(self, *, as_series: Literal[False]) -> dict[str, list[Any]]: ...
     @overload
@@ -593,49 +537,6 @@ class DataFrame(BaseFrame[FrameT]):
                 ).items()
             }
         return self._compliant_frame.to_dict(as_series=as_series)  # type: ignore[no-any-return]
-
-    # inherited
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        """
-        Pipe function call.
-
-        Examples:
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2, 3], "ba": [4, 5, 6]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     df = df.pipe(
-            ...         lambda _df: _df.select([x for x in _df.columns if len(x) == 1])
-            ...     )
-            ...     return nw.to_native(df)
-
-            We can then pass either pandas or Polars:
-
-            >>> func(df_pd)
-               a
-            0  1
-            1  2
-            2  3
-            >>> func(df_pl)
-            shape: (3, 1)
-            ┌─────┐
-            │ a   │
-            │ --- │
-            │ i64 │
-            ╞═════╡
-            │ 1   │
-            │ 2   │
-            │ 3   │
-            └─────┘
-        """
-        return super().pipe(function, *args, **kwargs)
 
     def drop_nulls(self) -> Self:
         """
@@ -720,42 +621,6 @@ class DataFrame(BaseFrame[FrameT]):
         return super().with_row_index(name)
 
     @property
-    def schema(self) -> dict[str, DType]:
-        r"""
-        Get a dict[column name, DataType].
-
-        Examples:
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {
-            ...     "foo": [1, 2, 3],
-            ...     "bar": [6.0, 7.0, 8.0],
-            ...     "ham": ["a", "b", "c"],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     return df.schema
-
-            You can pass either pandas or Polars to `func`:
-
-            >>> df_pd_schema = func(df_pd)
-            >>> df_pd_schema
-            {'foo': Int64, 'bar': Float64, 'ham': String}
-
-            >>> df_pl_schema = func(df_pl)
-            >>> df_pl_schema
-            {'foo': Int64, 'bar': Float64, 'ham': String}
-
-        """
-        return super().schema
-
-    @property
     def columns(self) -> list[str]:
         """
         Get column names.
@@ -787,22 +652,8 @@ class DataFrame(BaseFrame[FrameT]):
     def rows(
         self,
         *,
-        named: Literal[False],
-    ) -> list[tuple[Any, ...]]: ...
-
-    @overload
-    def rows(
-        self,
-        *,
         named: Literal[True],
     ) -> list[dict[str, Any]]: ...
-
-    @overload
-    def rows(
-        self,
-        *,
-        named: bool,
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]: ...
 
     def rows(
         self,
@@ -1512,65 +1363,6 @@ class DataFrame(BaseFrame[FrameT]):
         from narwhals.group_by import GroupBy
 
         return GroupBy(self, *keys)
-
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        r"""
-        Sort the dataframe by the given columns.
-
-        Arguments:
-            by: Column(s) names to sort by.
-
-            *more_by: Additional columns to sort by, specified as positional
-                       arguments.
-
-            descending: Sort in descending order. When sorting by multiple
-                         columns, can be specified per column by passing a
-                         sequence of booleans.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {
-            ...     "a": [1, 2, None],
-            ...     "b": [6.0, 5.0, 4.0],
-            ...     "c": ["a", "c", "b"],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function in which we sort by multiple
-            columns in different orders
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.sort("c", "a", descending=[False, True])
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-                 a    b  c
-            0  1.0  6.0  a
-            2  NaN  4.0  b
-            1  2.0  5.0  c
-            >>> func(df_pl)
-            shape: (3, 3)
-            ┌──────┬─────┬─────┐
-            │ a    ┆ b   ┆ c   │
-            │ ---  ┆ --- ┆ --- │
-            │ i64  ┆ f64 ┆ str │
-            ╞══════╪═════╪═════╡
-            │ 1    ┆ 6.0 ┆ a   │
-            │ null ┆ 4.0 ┆ b   │
-            │ 2    ┆ 5.0 ┆ c   │
-            └──────┴─────┴─────┘
-        """
-        return super().sort(by, *more_by, descending=descending)
 
     def join(
         self,
