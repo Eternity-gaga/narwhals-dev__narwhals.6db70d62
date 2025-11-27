@@ -784,7 +784,7 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).shift(n))
 
-    def sort(self, *, descending: bool = False) -> Self:
+    def sort(self, *, descending: bool=False) ->Self:
         """
         Sort this column. Place null values first.
 
