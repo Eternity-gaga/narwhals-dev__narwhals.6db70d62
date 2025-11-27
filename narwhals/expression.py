@@ -2204,6 +2204,7 @@ class ExprStringNamespace:
 
 class ExprDateTimeNamespace:
     def __init__(self, expr: Expr) -> None:
+        """Initialize the datetime namespace with the given expression."""
         self._expr = expr
 
     def year(self) -> Expr:
