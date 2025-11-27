@@ -209,7 +209,8 @@ class ArrowExprStringNamespace:
     def __init__(self, expr: ArrowExpr) -> None:
         self._expr = expr
 
-    def to_uppercase(self) -> ArrowExpr:
+    def to_uppercase(self) ->ArrowExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
