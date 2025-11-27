@@ -124,11 +124,8 @@ def parse_into_exprs(
     return out  # type: ignore[return-value]
 
 
-def parse_into_expr(
-    into_expr: IntoCompliantExpr,
-    *,
-    namespace: CompliantNamespace,
-) -> CompliantExpr:
+def parse_into_expr(into_expr: IntoCompliantExpr, *, namespace:
+    CompliantNamespace) ->CompliantExpr:
     """Parse `into_expr` as an expression.
 
     For example, in Polars, we can do both `df.select('a')` and `df.select(pl.col('a'))`.
@@ -140,17 +137,17 @@ def parse_into_expr(
     - if it's a string, then convert it to an expression
     - else, raise
     """
-
     if hasattr(into_expr, "__narwhals_expr__"):
         return into_expr  # type: ignore[return-value]
     if hasattr(into_expr, "__narwhals_series__"):
         return namespace._create_expr_from_series(into_expr)  # type: ignore[arg-type]
+    np = get_numpy()
+    if isinstance(into_expr, np.ndarray):
+        series = namespace._create_series_from_numpy(into_expr)
+        return namespace._create_expr_from_series(series)
     if isinstance(into_expr, str):
         return namespace.col(into_expr)
-    if (np := get_numpy()) is not None and isinstance(into_expr, np.ndarray):
-        series = namespace._create_compliant_series(into_expr)
-        return namespace._create_expr_from_series(series)  # type: ignore[arg-type]
-    msg = f"Expected IntoExpr, got {type(into_expr)}"  # pragma: no cover
+    msg = f"Expected expression, Series, numpy array or string, got {type(into_expr)}"  # pragma: no cover
     raise AssertionError(msg)
 
 
