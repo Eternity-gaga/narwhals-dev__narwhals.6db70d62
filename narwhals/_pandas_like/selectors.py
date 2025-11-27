@@ -96,14 +96,13 @@ class PandasSelector(PandasLikeExpr):
             backend_version=self._backend_version,
         )
 
-    def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __sub__(self, other: (PandasSelector | Any)) ->(PandasSelector | Any):
+        """TODO: Implement this function"""
         if isinstance(other, PandasSelector):
-
             def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
                 lhs = self._call(df)
                 rhs = other._call(df)
                 return [x for x in lhs if x.name not in [x.name for x in rhs]]
-
             return PandasSelector(
                 call,
                 depth=0,
