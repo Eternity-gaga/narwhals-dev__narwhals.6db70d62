@@ -97,10 +97,6 @@ class BaseFrame(Generic[FrameT]):
         return function(self, *args, **kwargs)
 
     def with_row_index(self, name: str = "index") -> Self:
-        if self._is_polars and self._backend_version < (0, 20, 4):  # pragma: no cover
-            return self._from_compliant_dataframe(
-                self._compliant_frame.with_row_count(name),
-            )
         return self._from_compliant_dataframe(
             self._compliant_frame.with_row_index(name),
         )
