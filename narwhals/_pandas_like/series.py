@@ -178,10 +178,6 @@ class PandasLikeSeries:
         # cuDF doesn't have Series.item().
         if index is None:
             if len(self) != 1:
-                msg = (
-                    "can only call '.item()' if the Series is of length 1,"
-                    f" or an explicit index is provided (Series is of length {len(self)})"
-                )
                 raise ValueError(msg)
             return self._native_series.iloc[0]
         return self._native_series.iloc[index]
