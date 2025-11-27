@@ -15,7 +15,8 @@ class DType:
         return self.__class__.__qualname__
 
     @classmethod
-    def is_numeric(cls: type[Self]) -> bool:
+    def is_numeric(cls: type[Self]) ->bool:
+        """TODO: Implement this function"""
         return issubclass(cls, NumericType)
 
     def __eq__(self, other: DType | type[DType]) -> bool:  # type: ignore[override]
