@@ -135,7 +135,8 @@ class PandasLikeExpr:
     def __rmul__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rmul__", other=other)
 
-    def __truediv__(self, other: PandasLikeExpr | Any) -> Self:
+    def __truediv__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__truediv__", other=other)
 
     def __rtruediv__(self, other: Any) -> Self:
@@ -278,7 +279,6 @@ class PandasLikeExpr:
                 )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
-            tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
 
         return self.__class__(
