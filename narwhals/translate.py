@@ -221,7 +221,7 @@ def from_native(  # noqa: PLR0915
     *,
     strict: bool = True,
     eager_only: bool | None = None,
-    series_only: bool | None = None,
+    series_only: None | bool = None,
     allow_series: bool | None = None,
 ) -> Any:
     """
@@ -323,7 +323,7 @@ def from_native(  # noqa: PLR0915
             is_polars=False,
             backend_version=parse_version(cudf.__version__),
         )
-    elif (pa := get_pyarrow()) is not None and isinstance(native_object, pa.Table):
+    elif isinstance(native_object, pa.Table) and (pa := get_pyarrow()) is not None:
         if series_only:
             msg = "Cannot only use `series_only` with arrow table"
             raise TypeError(msg)
@@ -405,7 +405,7 @@ def from_native(  # noqa: PLR0915
             is_polars=False,
             backend_version=parse_version(cudf.__version__),
         )
-    elif (pa := get_pyarrow()) is not None and isinstance(native_object, pa.ChunkedArray):
+    elif isinstance(native_object, pa.ChunkedArray) and (pa := get_pyarrow()) is not None:
         if not allow_series:
             msg = "Please set `allow_series=True`"
             raise TypeError(msg)
