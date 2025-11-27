@@ -207,7 +207,8 @@ class PandasLikeExpr:
             closed=closed,
         )
 
-    def is_null(self) -> Self:
+    def is_null(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "is_null")
 
     def fill_null(self, value: Any) -> Self:
@@ -399,6 +400,7 @@ class PandasLikeExprStringNamespace:
         )
 
     def to_lowercase(self) -> PandasLikeExpr:
+        """Convert strings to lowercase."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
