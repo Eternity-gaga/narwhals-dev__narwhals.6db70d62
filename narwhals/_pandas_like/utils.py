@@ -146,15 +146,13 @@ def horizontal_concat(
             return pd.concat(dfs, axis=1, copy=False)
         return pd.concat(dfs, axis=1)  # pragma: no cover
     if implementation is Implementation.CUDF:  # pragma: no cover
-        cudf = get_cudf()
 
         return cudf.concat(dfs, axis=1)
     if implementation is Implementation.MODIN:  # pragma: no cover
-        mpd = get_modin()
 
         return mpd.concat(dfs, axis=1)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def vertical_concat(
