@@ -61,16 +61,12 @@ def reverse_translate_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pa.float32()
     if isinstance_or_issubclass(dtype, dtypes.Int64):
         return pa.int64()
-    if isinstance_or_issubclass(dtype, dtypes.Int32):
-        return pa.int32()
     if isinstance_or_issubclass(dtype, dtypes.Int16):
         return pa.int16()
     if isinstance_or_issubclass(dtype, dtypes.Int8):
         return pa.int8()
     if isinstance_or_issubclass(dtype, dtypes.UInt64):
         return pa.uint64()
-    if isinstance_or_issubclass(dtype, dtypes.UInt32):
-        return pa.uint32()
     if isinstance_or_issubclass(dtype, dtypes.UInt16):
         return pa.uint16()
     if isinstance_or_issubclass(dtype, dtypes.UInt8):
