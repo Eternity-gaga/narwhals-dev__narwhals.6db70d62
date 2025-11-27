@@ -511,8 +511,9 @@ class PandasLikeSeries:
     def is_duplicated(self: Self) -> Self:
         return self._from_native_series(self._native_series.duplicated(keep=False))
 
-    def is_empty(self: Self) -> bool:
-        return self._native_series.empty  # type: ignore[no-any-return]
+    def is_empty(self: Self) ->bool:
+        """TODO: Implement this function"""
+        return self.shape[0] == 0
 
     def is_unique(self: Self) -> Self:
         return self._from_native_series(~self._native_series.duplicated(keep=False))
