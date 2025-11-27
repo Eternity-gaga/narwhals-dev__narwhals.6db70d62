@@ -73,13 +73,24 @@ class ArrowNamespace:
             backend_version=self._backend_version,
         )
 
-    def _create_series_from_scalar(self, value: Any, series: ArrowSeries) -> ArrowSeries:
+    def _create_series_from_scalar(self, value: Any, series: ArrowSeries
+        ) ->ArrowSeries:
+        """TODO: Implement this function"""
         from narwhals._arrow.series import ArrowSeries
-
-        if self._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
-            value = value.as_py()
-        return ArrowSeries._from_iterable(
-            [value],
+        pa = get_pyarrow()
+    
+        # Get the length of the input series
+        length = len(series)
+    
+        # Create a new array with the scalar value repeated to match the length
+        if length == 0:
+            repeated_value = pa.array([], type=pa.scalar(value).type)
+        else:
+            repeated_value = pa.repeat(value, length)
+    
+        # Create and return new series with same properties as input
+        return ArrowSeries(
+            native_series=pa.chunked_array([repeated_value]),
             name=series.name,
             backend_version=self._backend_version,
         )
