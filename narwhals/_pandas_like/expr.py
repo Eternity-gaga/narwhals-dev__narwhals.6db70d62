@@ -55,24 +55,14 @@ class PandasLikeExpr:
     def __narwhals_expr__(self) -> None: ...
 
     @classmethod
-    def from_column_names(
-        cls: type[Self],
-        *column_names: str,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-    ) -> Self:
-        def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [
-                PandasLikeSeries(
-                    df._native_dataframe.loc[:, column_name],
-                    implementation=df._implementation,
-                    backend_version=df._backend_version,
-                )
-                for column_name in column_names
-            ]
-
+    def from_column_names(cls: type[Self], *column_names: str, implementation:
+        Implementation, backend_version: tuple[int, ...]) ->Self:
+        """Create an expression that references one or more columns in a DataFrame."""
+        def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
+            return [df[col] for col in column_names]
+    
         return cls(
-            func,
+            call,
             depth=0,
             function_name="col",
             root_names=list(column_names),
@@ -283,7 +273,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 2,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -407,7 +397,8 @@ class PandasLikeExprStringNamespace:
 
 
 class PandasLikeExprDateTimeNamespace:
-    def __init__(self, expr: PandasLikeExpr) -> None:
+    def __init__(self, expr: PandasLikeExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasLikeExpr:
