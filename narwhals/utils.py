@@ -232,7 +232,7 @@ def maybe_set_index(df: T, column_names: str | list[str]) -> T:
     return df
 
 
-def maybe_convert_dtypes(df: T, *args: bool, **kwargs: bool | str) -> T:
+def maybe_convert_dtypes(df: T, *args: bool, **kwargs: (bool | str)) ->T:
     """
     Convert columns to the best possible dtypes using dtypes supporting ``pd.NA``, if df is pandas-like.
 
