@@ -132,7 +132,6 @@ def translate_dtype(plx: Any, dtype: DType) -> Any:
         return plx.Duration
     if dtype == Date:
         return plx.Date
-    msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
 
 
