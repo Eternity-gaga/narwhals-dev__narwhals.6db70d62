@@ -55,7 +55,8 @@ class ArrowSeries:
     def __len__(self) -> int:
         return len(self._native_series)
 
-    def __eq__(self, other: object) -> Self:  # type: ignore[override]
+    def __eq__(self, other: object) ->Self:
+        """TODO: Implement this function"""
         pc = get_pyarrow_compute()
         ser = self._native_series
         other = validate_column_comparand(other)
