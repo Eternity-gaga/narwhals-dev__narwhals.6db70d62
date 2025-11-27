@@ -129,7 +129,8 @@ class PandasLikeExpr:
     def __rsub__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rsub__", other=other)
 
-    def __mul__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mul__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mul__", other=other)
 
     def __rmul__(self, other: Any) -> Self:
@@ -232,7 +233,8 @@ class PandasLikeExpr:
     def abs(self) -> Self:
         return reuse_series_implementation(self, "abs")
 
-    def cum_sum(self) -> Self:
+    def cum_sum(self) ->Self:
+        """Compute the cumulative sum."""
         return reuse_series_implementation(self, "cum_sum")
 
     def unique(self) -> Self:
@@ -423,6 +425,7 @@ class PandasLikeExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "hour")
 
     def minute(self) -> PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "minute")
 
     def second(self) -> PandasLikeExpr:
@@ -452,6 +455,7 @@ class PandasLikeExprDateTimeNamespace:
         )
 
     def total_microseconds(self) -> PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
