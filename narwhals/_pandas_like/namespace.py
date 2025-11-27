@@ -131,17 +131,16 @@ class PandasLikeNamespace:
         )
 
     def lit(self, value: Any, dtype: dtypes.DType | None) -> PandasLikeExpr:
-        def _lit_pandas_series(df: PandasLikeDataFrame) -> PandasLikeSeries:
-            pandas_series = PandasLikeSeries._from_iterable(
-                data=[value],
+        def _lit_pandas_series(df: PandasLikeDataFrame) ->PandasLikeSeries:
+            """TODO: Implement this function"""
+            return PandasLikeSeries._from_iterable(
+                [value] * len(df._native_dataframe),
                 name="lit",
-                index=df._native_dataframe.index[0:1],
+                index=df._native_dataframe.index,
+                dtype=dtype,
                 implementation=self._implementation,
                 backend_version=self._backend_version,
             )
-            if dtype:
-                return pandas_series.cast(dtype)
-            return pandas_series
 
         return PandasLikeExpr(
             lambda df: [_lit_pandas_series(df)],
