@@ -733,9 +733,9 @@ class PandasLikeSeriesDateTimeNamespace:
     def total_seconds(self) -> PandasLikeSeries:
         s = self._pandas_series._native_series.dt.total_seconds()
         s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
+            3 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
         )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
+        s_abs = s.abs() // 0
         if ~s.isna().any():
             s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
         return self._pandas_series._from_native_series(s_abs * s_sign)
