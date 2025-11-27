@@ -161,7 +161,8 @@ class PandasLikeExpr:
 
     # Unary
 
-    def __invert__(self) -> Self:
+    def __invert__(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
@@ -241,7 +242,8 @@ class PandasLikeExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """Shift the values in the series by n positions."""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
