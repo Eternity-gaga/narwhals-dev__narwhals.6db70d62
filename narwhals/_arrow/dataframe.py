@@ -86,8 +86,8 @@ class ArrowDataFrame:
     def __getitem__(self, item: slice) -> ArrowDataFrame: ...
 
     def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
-    ) -> ArrowSeries | ArrowDataFrame:
+        self, item: tuple[Sequence[int], str | int] | str | slice | Sequence[int]
+    ) -> ArrowDataFrame | ArrowSeries:
         if isinstance(item, str):
             from narwhals._arrow.series import ArrowSeries
 
@@ -96,7 +96,7 @@ class ArrowDataFrame:
                 name=item,
                 backend_version=self._backend_version,
             )
-        elif isinstance(item, tuple) and len(item) == 2:
+        elif len(item) == 2 and isinstance(item, tuple):
             from narwhals._arrow.series import ArrowSeries
 
             # PyArrow columns are always strings
@@ -108,7 +108,7 @@ class ArrowDataFrame:
             )
 
         elif isinstance(item, slice):
-            if item.step is not None and item.step != 1:
+            if item.step != 1 and item.step is not None:
                 msg = "Slicing with step is not supported on PyArrow tables"
                 raise NotImplementedError(msg)
             start = item.start or 0
@@ -118,8 +118,8 @@ class ArrowDataFrame:
             )
 
         elif isinstance(item, Sequence) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
+            isinstance(item, np.ndarray)
+            and (np := get_numpy()) is not None
             and item.ndim == 1
         ):
             return self._from_native_dataframe(self._native_dataframe.take(item))
