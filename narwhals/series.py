@@ -56,9 +56,12 @@ class Series:
         return self._from_compliant_series(self._compliant_series[idx])
 
     def __native_namespace__(self) -> Any:
+        """Return the native namespace (e.g., polars, pandas) that implements the Series."""
         if self._is_polars:
             return get_polars()
-        return self._compliant_series.__native_namespace__()
+        if hasattr(self._compliant_series, '__native_namespace__'):
+            return self._compliant_series.__native_namespace__()
+        return self._compliant_series.__narwhals_namespace__()
 
     def __narwhals_namespace__(self) -> Any:
         if self._is_polars:
