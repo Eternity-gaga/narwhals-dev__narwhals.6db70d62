@@ -160,6 +160,7 @@ class ArrowExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     def max(self) -> Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "max", returns_scalar=True)
 
     def all(self) -> Self:
