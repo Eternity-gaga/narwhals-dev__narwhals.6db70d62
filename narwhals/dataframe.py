@@ -223,11 +223,6 @@ class DataFrame(BaseFrame[FrameT]):
         self._backend_version = backend_version
         if hasattr(df, "__narwhals_dataframe__"):
             self._compliant_frame: Any = df.__narwhals_dataframe__()
-        elif is_polars and isinstance(df, get_polars().DataFrame):
-            self._compliant_frame = df
-        else:
-            msg = f"Expected Polars DataFrame or an object which implements `__narwhals_dataframe__`, got: {type(df)}"
-            raise TypeError(msg)
 
     def __array__(self) -> np.ndarray:
         return self._compliant_frame.to_numpy()
