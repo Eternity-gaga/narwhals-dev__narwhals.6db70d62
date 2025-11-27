@@ -707,17 +707,9 @@ class PandasLikeSeriesDateTimeNamespace:
         )
 
     def ordinal_day(self) -> PandasLikeSeries:
-        ser = self._pandas_series._native_series
-        year_start = ser.dt.year
-        result = (
-            ser.to_numpy().astype("datetime64[D]")
-            - (year_start.to_numpy() - 1970).astype("datetime64[Y]")
-        ).astype("int32") + 1
-        dtype = "Int64[pyarrow]" if "pyarrow" in str(ser.dtype) else "int32"
+        """Return the day of the year for each date in the series (1-365/366)."""
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.__class__(
-                result, dtype=dtype, name=year_start.name
-            )
+            self._pandas_series._native_series.dt.dayofyear,
         )
 
     def total_minutes(self) -> PandasLikeSeries:
