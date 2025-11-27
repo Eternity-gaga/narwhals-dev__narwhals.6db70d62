@@ -152,7 +152,48 @@ class BaseFrame(Generic[FrameT]):
         return self._from_compliant_dataframe(self._compliant_frame.drop(*columns))
 
     def unique(self, subset: str | list[str]) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.unique(subset=subset))
+        """
+        Drop duplicate rows from this dataframe.
+
+        Arguments:
+            subset: Column name(s) to consider when identifying duplicate rows.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {
+            ...     "foo": [1, 2, 3, 1],
+            ...     "bar": ["a", "a", "a", "a"],
+            ...     "ham": ["b", "b", "b", "b"],
+            ... }
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.unique(["bar", "ham"])
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo bar ham
+            0    1   a   b
+            >>> func(df_pl)
+            shape: (1, 3)
+            ┌─────┬─────┬─────┐
+            │ foo ┆ bar ┆ ham │
+            │ --- ┆ --- ┆ --- │
+            │ i64 ┆ str ┆ str │
+            ╞═════╪═════╪═════╡
+            │ 1   ┆ a   ┆ b   │
+            └─────┴─────┴─────┘
+        """
+        if isinstance(subset, str):
+            subset = [subset]
+        return self._from_compliant_dataframe(self._compliant_frame.unique(subset))
 
     def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
         predicates, _ = self._flatten_and_extract(*predicates)
