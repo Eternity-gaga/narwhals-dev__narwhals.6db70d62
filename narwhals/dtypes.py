@@ -139,7 +139,6 @@ def translate_dtype(plx: Any, dtype: DType) -> Any:
 def to_narwhals_dtype(dtype: Any, *, is_polars: bool) -> DType:
     if not is_polars:
         return dtype  # type: ignore[no-any-return]
-    pl = get_polars()
 
     if dtype == pl.Float64:
         return Float64()
