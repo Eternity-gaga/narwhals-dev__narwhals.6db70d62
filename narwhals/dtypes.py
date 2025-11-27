@@ -136,45 +136,51 @@ def translate_dtype(plx: Any, dtype: DType) -> Any:
     raise AssertionError(msg)
 
 
-def to_narwhals_dtype(dtype: Any, *, is_polars: bool) -> DType:
+def to_narwhals_dtype(dtype: Any, *, is_polars: bool) ->DType:
+    """Convert a dtype to Narwhals dtype.
+    
+    Args:
+        dtype: The dtype to convert (either Polars or Narwhals dtype)
+        is_polars: Whether the input dtype is a Polars dtype
+        
+    Returns:
+        The corresponding Narwhals dtype
+    """
     if not is_polars:
-        return dtype  # type: ignore[no-any-return]
+        return dtype
     pl = get_polars()
-
     if dtype == pl.Float64:
-        return Float64()
+        return Float64
     if dtype == pl.Float32:
-        return Float32()
+        return Float32
     if dtype == pl.Int64:
-        return Int64()
+        return Int64
     if dtype == pl.Int32:
-        return Int32()
+        return Int32
     if dtype == pl.Int16:
-        return Int16()
+        return Int16
     if dtype == pl.Int8:
-        return Int8()
+        return Int8
     if dtype == pl.UInt64:
-        return UInt64()
+        return UInt64
     if dtype == pl.UInt32:
-        return UInt32()
+        return UInt32
     if dtype == pl.UInt16:
-        return UInt16()
+        return UInt16
     if dtype == pl.UInt8:
-        return UInt8()
+        return UInt8
     if dtype == pl.String:
-        return String()
+        return String
     if dtype == pl.Boolean:
-        return Boolean()
-    if dtype == pl.Object:
-        return Object()
+        return Boolean
     if dtype == pl.Categorical:
-        return Categorical()
-    if dtype == pl.Enum:
-        return Enum()
+        return Categorical
     if dtype == pl.Datetime:
-        return Datetime()
+        return Datetime
     if dtype == pl.Duration:
-        return Duration()
+        return Duration
     if dtype == pl.Date:
-        return Date()
-    return Unknown()
+        return Date
+    if dtype == pl.Object:
+        return Object
+    return Unknown
