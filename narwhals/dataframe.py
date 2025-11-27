@@ -175,8 +175,8 @@ class BaseFrame(Generic[FrameT]):
         other: Self,
         *,
         how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
-        left_on: str | list[str] | None = None,
-        right_on: str | list[str] | None = None,
+        left_on: None | list[str] | str = None,
+        right_on: list[str] | str | None = None,
     ) -> Self:
         _supported_joins = ("inner", "left", "cross", "anti", "semi")
 
@@ -184,7 +184,7 @@ class BaseFrame(Generic[FrameT]):
             msg = f"Only the following join stragies are supported: {_supported_joins}; found '{how}'."
             raise NotImplementedError(msg)
 
-        if how == "cross" and (left_on or right_on):
+        if how == "cross" and (right_on or left_on):
             msg = "Can not pass left_on, right_on for cross join"
             raise ValueError(msg)
 
