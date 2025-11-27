@@ -153,7 +153,8 @@ class PandasLikeExpr:
     def __rpow__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rpow__", other=other)
 
-    def __mod__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mod__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mod__", other=other)
 
     def __rmod__(self, other: Any) -> Self:
@@ -410,7 +411,8 @@ class PandasLikeExprDateTimeNamespace:
     def __init__(self, expr: PandasLikeExpr) -> None:
         self._expr = expr
 
-    def year(self) -> PandasLikeExpr:
+    def year(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "year")
 
     def month(self) -> PandasLikeExpr:
