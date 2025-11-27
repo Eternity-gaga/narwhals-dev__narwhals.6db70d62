@@ -298,13 +298,13 @@ class ArrowDataFrame:
             pa.table({name: [col.null_count] for name, col in names_and_values})
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """TODO: Implement this function"""
         df = self._native_dataframe
         if n >= 0:
             return self._from_native_dataframe(df.slice(0, n))
         else:
-            num_rows = df.num_rows
-            return self._from_native_dataframe(df.slice(0, max(0, num_rows + n)))
+            return self._from_native_dataframe(df.slice(abs(n)))
 
     def tail(self, n: int) -> Self:
         df = self._native_dataframe
