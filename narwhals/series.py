@@ -707,7 +707,7 @@ class Series:
         """
         return self._from_compliant_series(self._compliant_series.cum_sum())
 
-    def unique(self) -> Self:
+    def unique(self) ->Self:
         """
         Returns unique values
 
