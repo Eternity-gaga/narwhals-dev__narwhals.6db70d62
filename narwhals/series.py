@@ -2337,8 +2337,8 @@ class SeriesStringNamespace:
             self._narwhals_series._compliant_series.str.to_uppercase()
         )
 
-    def to_lowercase(self) -> Series:
-        r"""
+    def to_lowercase(self) ->Series:
+        """
         Transform string to lowercase variant.
 
         Examples:
