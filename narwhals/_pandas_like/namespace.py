@@ -56,15 +56,10 @@ class PandasLikeNamespace:
         self._implementation = implementation
         self._backend_version = backend_version
 
-    def _create_expr_from_callable(
-        self,
-        func: Callable[[PandasLikeDataFrame], list[PandasLikeSeries]],
-        *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-    ) -> PandasLikeExpr:
+    def _create_expr_from_callable(self, func: Callable[[PandasLikeDataFrame],
+        list[PandasLikeSeries]], *, depth: int, function_name: str, root_names:
+        (list[str] | None), output_names: (list[str] | None)) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return PandasLikeExpr(
             func,
             depth=depth,
