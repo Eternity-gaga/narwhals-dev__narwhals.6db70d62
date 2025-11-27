@@ -229,8 +229,10 @@ class ArrowSeries:
         dtype = reverse_translate_dtype(dtype)
         return self._from_native_series(pc.cast(ser, dtype))
 
-    def null_count(self: Self) -> int:
-        return self._native_series.null_count  # type: ignore[no-any-return]
+    def null_count(self: Self) ->int:
+        """TODO: Implement this function"""
+        pc = get_pyarrow_compute()
+        return pc.sum(pc.is_null(self._native_series)).as_py()  # type: ignore[no-any-return]
 
     def head(self, n: int) -> Self:
         ser = self._native_series
