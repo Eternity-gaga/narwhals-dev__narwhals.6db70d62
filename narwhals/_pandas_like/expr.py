@@ -278,7 +278,6 @@ class PandasLikeExpr:
                 )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
-            tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
 
         return self.__class__(
@@ -461,7 +460,11 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_nanoseconds"
         )
 
-    def to_string(self, format: str) -> PandasLikeExpr:  # noqa: A002
+    def to_string(self, format: str) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
-            self._expr, "dt", "to_string", format
+            self._expr, 
+            "dt", 
+            "to_string", 
+            format
         )
