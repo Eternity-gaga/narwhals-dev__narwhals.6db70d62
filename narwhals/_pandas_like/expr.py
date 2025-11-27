@@ -301,6 +301,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self) -> Self:
+        """Return a boolean Series indicating whether each element is the last occurrence of a distinct value."""
         return reuse_series_implementation(self, "is_last_distinct")
 
     def quantile(
@@ -452,6 +453,7 @@ class PandasLikeExprDateTimeNamespace:
         )
 
     def total_microseconds(self) -> PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
