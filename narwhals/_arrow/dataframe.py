@@ -219,9 +219,22 @@ class ArrowDataFrame:
             ),
         )
 
-    def drop(self, *columns: str | Iterable[str]) -> Self:
+    def drop(self, *columns: (str | Iterable[str])) ->Self:
+        """TODO: Implement this function"""
+        # Flatten all column names to drop
+        cols_to_drop = set(flatten(columns))
+    
+        # Get all column names in the dataframe
+        all_cols = self.columns
+    
+        # Determine which columns to keep (those not in cols_to_drop)
+        cols_to_keep = [col for col in all_cols if col not in cols_to_drop]
+    
+        # Create new dataframe with only the kept columns
+        pa = get_pyarrow()
+        arrays = [self._native_dataframe[col] for col in cols_to_keep]
         return self._from_native_dataframe(
-            self._native_dataframe.drop(list(flatten(columns)))
+            pa.Table.from_arrays(arrays, names=cols_to_keep)
         )
 
     def drop_nulls(self) -> Self:
