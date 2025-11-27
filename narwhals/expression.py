@@ -3306,7 +3306,7 @@ def max(*columns: str) -> Expr:
     return Expr(lambda plx: plx.max(*columns))
 
 
-def sum_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def sum_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Sum all values horizontally across columns
 
