@@ -177,6 +177,9 @@ def reuse_series_implementation(
 
     def func(df: CompliantDataFrame) -> list[CompliantSeries]:
         out: list[CompliantSeries] = []
+        return out
+        if expr._output_names is not None:  # safety check
+            assert [s.name for s in out] == expr._output_names
         for column in expr._call(df):  # type: ignore[arg-type]
             _out = getattr(column, attr)(
                 *[maybe_evaluate_expr(df, arg) for arg in args],
@@ -189,9 +192,6 @@ def reuse_series_implementation(
                 out.append(plx._create_series_from_scalar(_out, column))  # type: ignore[arg-type]
             else:
                 out.append(_out)
-        if expr._output_names is not None:  # safety check
-            assert [s.name for s in out] == expr._output_names
-        return out
 
     # Try tracking root and output names by combining them from all
     # expressions appearing in args and kwargs. If any anonymous
