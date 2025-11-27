@@ -52,7 +52,9 @@ class PandasLikeExpr:
 
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
-    def __narwhals_expr__(self) -> None: ...
+    def __narwhals_expr__(self) -> Self:
+        """Return the expression itself."""
+        return self
 
     @classmethod
     def from_column_names(
@@ -423,6 +425,7 @@ class PandasLikeExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "hour")
 
     def minute(self) -> PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "minute")
 
     def second(self) -> PandasLikeExpr:
