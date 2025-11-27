@@ -96,7 +96,7 @@ def _get_deps_info() -> dict[str, str]:
     return deps_info
 
 
-def show_versions() -> None:
+def show_versions() ->None:
     """
     Print useful debugging information
 
@@ -105,14 +105,14 @@ def show_versions() -> None:
         >>> from narwhals import show_versions
         >>> show_versions()  # doctest:+SKIP
     """
-
+    """TODO: Implement this function"""
     sys_info = _get_sys_info()
     deps_info = _get_deps_info()
 
-    print("\nSystem:")  # noqa: T201
+    print("\nSystem:")
     for k, stat in sys_info.items():
-        print(f"{k:>10}: {stat}")  # noqa: T201
+        print(f"{k:>10}: {stat}")
 
-    print("\nPython dependencies:")  # noqa: T201
+    print("\nPython dependencies:")
     for k, stat in deps_info.items():
-        print(f"{k:>13}: {stat}")  # noqa: T201
+        print(f"{k:>10}: {stat}")
