@@ -151,8 +151,9 @@ class PandasLikeSeries:
             backend_version=backend_version,
         )
 
-    def __len__(self) -> int:
-        return self.shape[0]
+    def __len__(self) ->int:
+        """TODO: Implement this function"""
+        return len(self._native_series)
 
     @property
     def name(self) -> str:
