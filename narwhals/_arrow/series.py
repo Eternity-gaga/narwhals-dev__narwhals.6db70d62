@@ -195,7 +195,8 @@ class ArrowSeries:
         )
 
     @property
-    def dtype(self) -> DType:
+    def dtype(self) ->DType:
+        """TODO: Implement this function"""
         return translate_dtype(self._native_series.type)
 
     def abs(self) -> Self:
