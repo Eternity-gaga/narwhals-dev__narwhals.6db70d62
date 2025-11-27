@@ -266,7 +266,8 @@ class PandasLikeSeries:
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__rand__(other), ser.name))
 
-    def __or__(self, other: Any) -> PandasLikeSeries:
+    def __or__(self, other: Any) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__or__(other), ser.name))

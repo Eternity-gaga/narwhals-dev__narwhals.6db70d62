@@ -284,7 +284,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name="->over" + self._function_name,
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
@@ -383,12 +383,13 @@ class PandasLikeExprStringNamespace:
             self._expr, "str", "slice", offset, length
         )
 
-    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:  # noqa: A002
+    def to_datetime(self, format: (str | None)=None) ->PandasLikeExpr:
+        """Convert string to datetime using optional format string."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
             "to_datetime",
-            format,
+            format=format,
         )
 
     def to_uppercase(self) -> PandasLikeExpr:
