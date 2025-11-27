@@ -464,7 +464,7 @@ class PandasLikeSeries:
         # sure an appropriate numpy dtype is returned.
         return self.to_numpy(dtype=dtype, copy=copy)
 
-    def to_numpy(self, dtype: Any = None, copy: bool | None = None) -> Any:
+    def to_numpy(self, dtype: Any = None, copy: None | bool = None) -> Any:
         # the default is meant to be None, but pandas doesn't allow it?
         # https://numpy.org/doc/stable/reference/generated/numpy.ndarray.__array__.html
         copy = copy or False
@@ -481,14 +481,14 @@ class PandasLikeSeries:
             else:
                 kwargs = {"na_value": float("nan")}
             return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)],
+                dtype=PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)]
+                or dtype,
                 copy=copy,
                 **kwargs,
             )
         if (
-            not has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING
+            str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING
+            and not has_missing
         ):
             return self._native_series.to_numpy(
                 dtype=dtype
