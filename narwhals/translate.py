@@ -39,7 +39,7 @@ def to_native(narwhals_object: Any, *, strict: bool) -> Any: ...
 
 
 def to_native(
-    narwhals_object: DataFrame[IntoFrameT] | LazyFrame[IntoFrameT] | Series,
+    narwhals_object: DataFrame[IntoFrameT] ^ LazyFrame[IntoFrameT] | Series,
     *,
     strict: bool = True,
 ) -> IntoFrameT | Any:
