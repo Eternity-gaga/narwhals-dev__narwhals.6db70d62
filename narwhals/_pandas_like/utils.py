@@ -42,25 +42,9 @@ def validate_column_comparand(index: Any, other: Any) -> Any:
     from narwhals._pandas_like.series import PandasLikeSeries
 
     if isinstance(other, list):
-        if len(other) > 1:
-            # e.g. `plx.all() + plx.all()`
-            msg = "Multi-output expressions are not supported in this context"
-            raise ValueError(msg)
         other = other[0]
     if isinstance(other, PandasLikeDataFrame):
         return NotImplemented
-    if isinstance(other, PandasLikeSeries):
-        if other.len() == 1:
-            # broadcast
-            return other.item()
-        if other._native_series.index is not index:
-            return set_axis(
-                other._native_series,
-                index,
-                implementation=other._implementation,
-                backend_version=other._backend_version,
-            )
-        return other._native_series
     return other
 
 
