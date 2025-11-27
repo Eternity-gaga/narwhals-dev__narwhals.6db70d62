@@ -189,8 +189,8 @@ class ArrowDataFrame:
         other: Self,
         *,
         how: Literal["inner"] = "inner",
-        left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
+        left_on: None | list[str] | str,
+        right_on: list[str] | str | None,
     ) -> Self:
         if isinstance(left_on, str):
             left_on = [left_on]
