@@ -55,24 +55,14 @@ class PandasLikeExpr:
     def __narwhals_expr__(self) -> None: ...
 
     @classmethod
-    def from_column_names(
-        cls: type[Self],
-        *column_names: str,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-    ) -> Self:
-        def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [
-                PandasLikeSeries(
-                    df._native_dataframe.loc[:, column_name],
-                    implementation=df._implementation,
-                    backend_version=df._backend_version,
-                )
-                for column_name in column_names
-            ]
-
+    def from_column_names(cls: type[Self], *column_names: str, implementation:
+        Implementation, backend_version: tuple[int, ...]) ->Self:
+        """Create an expression that references one or more columns in a DataFrame."""
+        def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
+            return [df[col] for col in column_names]
+    
         return cls(
-            func,
+            call,
             depth=0,
             function_name="col",
             root_names=list(column_names),
@@ -196,15 +186,21 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """Check if values are between lower_bound and upper_bound.
+    
+        Args:
+            lower_bound: The lower bound to compare against
+            upper_bound: The upper bound to compare against
+            closed: Which bounds are inclusive. Can be 'both', 'left', 'right', or 'neither'
+        """
         return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
+            self, 
+            "is_between", 
+            lower_bound=lower_bound, 
+            upper_bound=upper_bound, 
+            closed=closed
         )
 
     def is_null(self) -> Self:
@@ -241,7 +237,8 @@ class PandasLikeExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """Shift the values in the series by n positions."""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -284,7 +281,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
