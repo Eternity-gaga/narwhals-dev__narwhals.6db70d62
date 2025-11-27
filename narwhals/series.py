@@ -2074,8 +2074,8 @@ class SeriesStringNamespace:
             self._narwhals_series._compliant_series.str.ends_with(suffix)
         )
 
-    def contains(self, pattern: str, *, literal: bool = False) -> Series:
-        r"""
+    def contains(self, pattern: str, *, literal: bool=False) ->Series:
+        """
         Check if string contains a substring that matches a pattern.
 
         Arguments:
