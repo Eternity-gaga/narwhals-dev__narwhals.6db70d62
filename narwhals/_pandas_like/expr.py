@@ -61,15 +61,9 @@ class PandasLikeExpr:
         implementation: Implementation,
         backend_version: tuple[int, ...],
     ) -> Self:
-        def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [
-                PandasLikeSeries(
-                    df._native_dataframe.loc[:, column_name],
-                    implementation=df._implementation,
-                    backend_version=df._backend_version,
-                )
-                for column_name in column_names
-            ]
+        def func(df: PandasLikeDataFrame) ->list[PandasLikeSeries]:
+            """TODO: Implement this function"""
+            return [df[col] for col in self._root_names]
 
         return cls(
             func,
@@ -270,13 +264,6 @@ class PandasLikeExpr:
 
     def over(self, keys: list[str]) -> Self:
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
             tmp = df.select(*keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
@@ -301,6 +288,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self) -> Self:
+        """Return a boolean Series indicating whether each element is the last occurrence of a distinct value."""
         return reuse_series_implementation(self, "is_last_distinct")
 
     def quantile(
