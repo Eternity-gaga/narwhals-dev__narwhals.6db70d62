@@ -48,9 +48,9 @@ class BaseFrame(Generic[FrameT]):
         return self._compliant_frame.__native_namespace__()
 
     def __narwhals_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._compliant_frame.__narwhals_namespace__()
+        """Return the Narwhals namespace containing Narwhals-specific functionality."""
+        import narwhals as nw
+        return nw
 
     def _from_compliant_dataframe(self, df: Any) -> Self:
         # construct, preserving properties
