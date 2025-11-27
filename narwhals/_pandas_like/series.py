@@ -523,8 +523,9 @@ class PandasLikeSeries:
     def is_first_distinct(self: Self) -> Self:
         return self._from_native_series(~self._native_series.duplicated(keep="first"))
 
-    def is_last_distinct(self: Self) -> Self:
-        return self._from_native_series(~self._native_series.duplicated(keep="last"))
+    def is_last_distinct(self: Self) ->Self:
+        """TODO: Implement this function"""
+        return self._from_native_series(~self._native_series.duplicated(keep='last'))
 
     def is_sorted(self: Self, *, descending: bool = False) -> bool:
         if not isinstance(descending, bool):
