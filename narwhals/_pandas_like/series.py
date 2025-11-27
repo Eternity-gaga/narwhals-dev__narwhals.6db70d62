@@ -426,7 +426,8 @@ class PandasLikeSeries:
     def abs(self) -> PandasLikeSeries:
         return self._from_native_series(self._native_series.abs())
 
-    def cum_sum(self) -> PandasLikeSeries:
+    def cum_sum(self) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         return self._from_native_series(self._native_series.cumsum())
 
     def unique(self) -> PandasLikeSeries:
