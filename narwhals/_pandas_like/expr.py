@@ -135,7 +135,8 @@ class PandasLikeExpr:
     def __rmul__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rmul__", other=other)
 
-    def __truediv__(self, other: PandasLikeExpr | Any) -> Self:
+    def __truediv__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__truediv__", other=other)
 
     def __rtruediv__(self, other: Any) -> Self:
