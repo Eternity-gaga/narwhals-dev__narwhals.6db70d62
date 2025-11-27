@@ -83,7 +83,8 @@ class ArrowExpr:
     def __ne__(self, other: ArrowExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__ne__", other=other)
 
-    def __ge__(self, other: ArrowExpr | Any) -> Self:
+    def __ge__(self, other: (ArrowExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ge__", other=other)
 
     def __gt__(self, other: ArrowExpr | Any) -> Self:
