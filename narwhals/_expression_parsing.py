@@ -198,7 +198,6 @@ def reuse_series_implementation(
     # expression appears (e.g. nw.all()), then give up on tracking root names
     # and just set it to None.
     root_names = copy(expr._root_names)
-    output_names = expr._output_names
     for arg in list(args) + list(kwargs.values()):
         if root_names is not None and isinstance(arg, expr.__class__):
             if arg._root_names is not None:
