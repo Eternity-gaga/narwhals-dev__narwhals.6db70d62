@@ -27,9 +27,6 @@ def concat(
         raise NotImplementedError(
             "Only horizontal and vertical concatenations are supported"
         )
-    if not items:
-        msg = "No items to concatenate"
-        raise ValueError(msg)
     items = list(items)
     validate_same_library(items)
     validate_laziness(items)
