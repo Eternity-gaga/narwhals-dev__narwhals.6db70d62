@@ -175,8 +175,8 @@ class BaseFrame(Generic[FrameT]):
         other: Self,
         *,
         how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
-        left_on: str | list[str] | None = None,
-        right_on: str | list[str] | None = None,
+        left_on: str | None = None,
+        right_on: str | None = None,
     ) -> Self:
         _supported_joins = ("inner", "left", "cross", "anti", "semi")
 
