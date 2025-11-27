@@ -281,7 +281,8 @@ class ArrowSeriesDateTimeNamespace:
 
 
 class ArrowSeriesCatNamespace:
-    def __init__(self, series: ArrowSeries) -> None:
+    def __init__(self, series: ArrowSeries) ->None:
+        """TODO: Implement this function"""
         self._arrow_series = series
 
     def get_categories(self) -> ArrowSeries:
