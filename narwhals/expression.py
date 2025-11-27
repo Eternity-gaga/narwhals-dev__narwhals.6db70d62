@@ -463,7 +463,7 @@ class Expr:
 
         return self.__class__(lambda plx: self._call(plx).min())
 
-    def max(self) -> Self:
+    def max(self) ->Self:
         """
         Returns the maximum value(s) from a column(s).
 
