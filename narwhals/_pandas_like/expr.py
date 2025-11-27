@@ -52,7 +52,9 @@ class PandasLikeExpr:
 
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
-    def __narwhals_expr__(self) -> None: ...
+    def __narwhals_expr__(self) -> Self:
+        """Return the expression itself."""
+        return self
 
     @classmethod
     def from_column_names(
