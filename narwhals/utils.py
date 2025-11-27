@@ -310,7 +310,6 @@ def is_ordered_categorical(series: Series) -> bool:
         return True
     if series.dtype != dtypes.Categorical:
         return False
-    native_series = to_native(series)
     if (pl := get_polars()) is not None and isinstance(native_series, pl.Series):
         return native_series.dtype.ordering == "physical"  # type: ignore[no-any-return]
     if (pd := get_pandas()) is not None and isinstance(native_series, pd.Series):
@@ -326,4 +325,4 @@ def is_ordered_categorical(series: Series) -> bool:
     if (pa := get_pyarrow()) is not None and isinstance(native_series, pa.ChunkedArray):
         return native_series.type.ordered  # type: ignore[no-any-return]
     # If it doesn't match any of the above, let's just play it safe and return False.
-    return False  # pragma: no cover
+    return False
