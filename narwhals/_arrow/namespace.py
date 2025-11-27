@@ -41,102 +41,49 @@ class ArrowNamespace:
     Duration = dtypes.Duration
     Date = dtypes.Date
 
-    def _create_expr_from_callable(
-        self,
-        func: Callable[[ArrowDataFrame], list[ArrowSeries]],
-        *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-    ) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
-
-        return ArrowExpr(
+    def _create_expr_from_callable(self, func: Callable[[ArrowDataFrame],
+        list[ArrowSeries]], *, depth: int, function_name: str, root_names:
+        (list[str] | None), output_names: (list[str] | None)) -> ArrowExpr:
+        return ArrowExpr._from_callable(
             func,
             depth=depth,
             function_name=function_name,
             root_names=root_names,
             output_names=output_names,
-            backend_version=self._backend_version,
         )
 
     def _create_expr_from_series(self, series: ArrowSeries) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
+        return ArrowExpr._from_series(series)
 
-        return ArrowExpr(
-            lambda _df: [series],
-            depth=0,
-            function_name="series",
-            root_names=None,
-            output_names=None,
-            backend_version=self._backend_version,
-        )
-
-    def _create_series_from_scalar(self, value: Any, series: ArrowSeries) -> ArrowSeries:
-        from narwhals._arrow.series import ArrowSeries
-
-        if self._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
-            value = value.as_py()
-        return ArrowSeries._from_iterable(
-            [value],
-            name=series.name,
-            backend_version=self._backend_version,
+    def _create_series_from_scalar(self, value: Any, series: ArrowSeries
+        ) -> ArrowSeries:
+        pa = get_pyarrow()
+        return series.__class__(
+            pa.array([value] * len(series._series), type=series._series.type),
+            implementation=series._implementation,
         )
 
     def _create_compliant_series(self, value: Any) -> ArrowSeries:
-        from narwhals._arrow.series import ArrowSeries
-
         pa = get_pyarrow()
-        return ArrowSeries(
-            native_series=pa.chunked_array([value]),
-            name="",
-            backend_version=self._backend_version,
-        )
+        from narwhals._arrow.series import ArrowSeries
+        return ArrowSeries(pa.array([value]), implementation="arrow")
 
-    # --- not in spec ---
     def __init__(self, *, backend_version: tuple[int, ...]) -> None:
         self._backend_version = backend_version
 
-    # --- selection ---
-    def col(self, *column_names: str | Iterable[str]) -> ArrowExpr:
+    def col(self, *column_names: (str | Iterable[str])) -> ArrowExpr:
         from narwhals._arrow.expr import ArrowExpr
 
-        return ArrowExpr.from_column_names(
-            *flatten(column_names), backend_version=self._backend_version
-        )
+        _column_names = flatten(column_names)
+        return ArrowExpr._from_column_selection(_column_names)
 
     def all(self) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
-        from narwhals._arrow.series import ArrowSeries
-
-        return ArrowExpr(
-            lambda df: [
-                ArrowSeries(
-                    df._native_dataframe[column_name],
-                    name=column_name,
-                    backend_version=df._backend_version,
-                )
-                for column_name in df.columns
-            ],
-            depth=0,
-            function_name="all",
-            root_names=None,
-            output_names=None,
-            backend_version=self._backend_version,
-        )
+        return ArrowExpr._from_aggregation("all")
 
     def all_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(
-            lambda x, y: x & y,
-            parse_into_exprs(*exprs, namespace=self),
-        )
+        parsed_exprs = parse_into_exprs(*exprs, implementation="arrow")
+        return reduce(lambda a, b: a & b, parsed_exprs)
 
     def sum_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(
-            lambda x, y: x + y,
-            parse_into_exprs(
-                *exprs,
-                namespace=self,
-            ),
-        )
+        parsed_exprs = parse_into_exprs(*exprs, implementation="arrow")
+        return reduce(lambda a, b: a + b, parsed_exprs)
