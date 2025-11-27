@@ -147,7 +147,6 @@ class PandasLikeDataFrame:
             return self._from_native_dataframe(self._native_dataframe.iloc[item])
 
         else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
 
     # --- properties ---
