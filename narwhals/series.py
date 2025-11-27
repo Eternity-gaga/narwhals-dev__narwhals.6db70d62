@@ -253,7 +253,7 @@ class Series:
             )
         )
 
-    def to_frame(self) -> DataFrame[Any]:
+    def to_frame(self) ->DataFrame[Any]:
         """
         Convert to dataframe.
 
@@ -291,7 +291,6 @@ class Series:
             └─────┘
         """
         from narwhals.dataframe import DataFrame
-
         return DataFrame(
             self._compliant_series.to_frame(),
             is_polars=self._is_polars,
