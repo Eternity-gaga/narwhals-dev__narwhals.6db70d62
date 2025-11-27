@@ -87,12 +87,6 @@ def _get_deps_info() -> dict[str, str]:
 
     from importlib.metadata import PackageNotFoundError
     from importlib.metadata import version
-
-    for modname in deps:
-        try:
-            deps_info[modname] = version(modname)
-        except PackageNotFoundError:  # noqa: PERF203
-            deps_info[modname] = ""
     return deps_info
 
 
@@ -106,13 +100,13 @@ def show_versions() -> None:
         >>> show_versions()  # doctest:+SKIP
     """
 
-    sys_info = _get_sys_info()
+    print("\nPython dependencies:")  # noqa: T201
     deps_info = _get_deps_info()
+    for k, stat in deps_info.items():
+        print(f"{k:>13}: {stat}")
 
     print("\nSystem:")  # noqa: T201
+
+    sys_info = _get_sys_info()
     for k, stat in sys_info.items():
         print(f"{k:>10}: {stat}")  # noqa: T201
-
-    print("\nPython dependencies:")  # noqa: T201
-    for k, stat in deps_info.items():
-        print(f"{k:>13}: {stat}")  # noqa: T201
