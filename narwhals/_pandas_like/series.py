@@ -648,7 +648,8 @@ class PandasLikeSeriesDateTimeNamespace:
     def __init__(self, series: PandasLikeSeries) -> None:
         self._pandas_series = series
 
-    def year(self) -> PandasLikeSeries:
+    def year(self) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.year,
         )
