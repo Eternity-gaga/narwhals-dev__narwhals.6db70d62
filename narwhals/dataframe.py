@@ -468,7 +468,7 @@ class DataFrame(BaseFrame[FrameT]):
     def __getitem__(self, item: slice) -> Self: ...
 
     def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
+        self, item: str | Sequence[int] | tuple[Sequence[int], str | int]
     ) -> Series | Self:
         """
         Extract column or slice of DataFrame.
