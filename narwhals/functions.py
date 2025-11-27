@@ -110,9 +110,7 @@ def show_versions() -> None:
     deps_info = _get_deps_info()
 
     print("\nSystem:")  # noqa: T201
-    for k, stat in sys_info.items():
-        print(f"{k:>10}: {stat}")  # noqa: T201
 
     print("\nPython dependencies:")  # noqa: T201
     for k, stat in deps_info.items():
-        print(f"{k:>13}: {stat}")  # noqa: T201
+        print(f"{k:>13}: {stat}")
