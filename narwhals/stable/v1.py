@@ -479,11 +479,23 @@ def from_native(
 def from_native(
     native_dataframe: Any,
     *,
-    strict: Literal[False],
-    eager_only: None = ...,
-    series_only: None = ...,
-    allow_series: Literal[True],
-) -> Any: ...
+    strict: bool = True,
+    eager_only: bool | None = None,
+    series_only: bool | None = None,
+    allow_series: bool | None = None,
+) -> Any:
+    """
+    Convert dataframe/series to Narwhals DataFrame, LazyFrame, or Series.
+    [rest of docstring...]
+    """
+    result = nw.from_native(
+        native_dataframe,
+        strict=strict,
+        eager_only=eager_only,
+        series_only=series_only,
+        allow_series=allow_series,
+    )
+    return _stableify(result)
 
 
 @overload
@@ -743,10 +755,10 @@ def narwhalify(
         return wrapper
 
     if func is None:
-        return decorator
-    else:
         # If func is not None, it means the decorator is used without arguments
         return decorator(func)
+    else:
+        return decorator
 
 
 def all() -> Expr:
