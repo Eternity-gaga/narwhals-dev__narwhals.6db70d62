@@ -653,19 +653,9 @@ class PandasLikeSeriesDateTimeNamespace:
             self._pandas_series._native_series.dt.year,
         )
 
-    def month(self) -> PandasLikeSeries:
-        return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.month,
-        )
-
     def day(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.day,
-        )
-
-    def hour(self) -> PandasLikeSeries:
-        return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.hour,
         )
 
     def minute(self) -> PandasLikeSeries:
