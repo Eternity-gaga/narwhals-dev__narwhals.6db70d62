@@ -266,17 +266,23 @@ class ArrowSeries:
 
 
 class ArrowSeriesDateTimeNamespace:
-    def __init__(self, series: ArrowSeries) -> None:
+
+    def __init__(self, series: ArrowSeries) ->None:
+        """Initialize the datetime namespace with the parent series."""
         self._arrow_series = series
 
-    def to_string(self, format: str) -> ArrowSeries:  # noqa: A002
+    def to_string(self, format: str) ->ArrowSeries:
+        """Convert datetime values to strings using the specified format.
+        
+        Args:
+            format: The format string to use for datetime formatting.
+            
+        Returns:
+            A new ArrowSeries containing the formatted datetime strings.
+        """
         pc = get_pyarrow_compute()
-        # PyArrow differs from other libraries in that %S also prints out
-        # the fractional part of the second...:'(
-        # https://arrow.apache.org/docs/python/generated/pyarrow.compute.strftime.html
-        format = format.replace("%S.%f", "%S").replace("%S%.f", "%S")
         return self._arrow_series._from_native_series(
-            pc.strftime(self._arrow_series._native_series, format)
+            pc.strftime(self._arrow_series._native_series, format=format)
         )
 
 
