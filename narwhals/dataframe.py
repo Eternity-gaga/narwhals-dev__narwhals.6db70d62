@@ -121,14 +121,6 @@ class BaseFrame(Generic[FrameT]):
             backend_version=self._backend_version,
         )
 
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.with_columns(*exprs, **named_exprs),
-        )
-
     def select(
         self,
         *exprs: IntoExpr | Iterable[IntoExpr],
