@@ -214,8 +214,8 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
         """
         return _stableify(super().is_duplicated())
 
-    def is_unique(self: Self) -> Series:
-        r"""
+    def is_unique(self: Self) ->Series:
+        """
         Get a mask of all unique rows in this DataFrame.
 
         Examples:
