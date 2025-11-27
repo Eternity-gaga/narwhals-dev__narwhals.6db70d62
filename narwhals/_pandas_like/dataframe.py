@@ -51,7 +51,8 @@ class PandasLikeDataFrame:
     def __narwhals_dataframe__(self) -> Self:
         return self
 
-    def __narwhals_lazyframe__(self) -> Self:
+    def __narwhals_lazyframe__(self) ->Self:
+        """TODO: Implement this function"""
         return self
 
     def __narwhals_namespace__(self) -> PandasLikeNamespace:
