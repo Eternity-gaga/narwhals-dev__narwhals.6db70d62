@@ -46,32 +46,12 @@ class ArrowDataFrame:
     def __narwhals_lazyframe__(self) -> Self:
         return self
 
-    def _from_native_dataframe(self, df: Any) -> Self:
-        return self.__class__(df, backend_version=self._backend_version)
-
     @property
     def shape(self) -> tuple[int, int]:
         return self._native_dataframe.shape  # type: ignore[no-any-return]
 
     def __len__(self) -> int:
         return len(self._native_dataframe)
-
-    def rows(
-        self, *, named: bool = False
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
-        if not named:
-            msg = "Unnamed rows are not yet supported on PyArrow tables"
-            raise NotImplementedError(msg)
-        return self._native_dataframe.to_pylist()  # type: ignore[no-any-return]
-
-    def get_column(self, name: str) -> ArrowSeries:
-        from narwhals._arrow.series import ArrowSeries
-
-        return ArrowSeries(
-            self._native_dataframe[name],
-            name=name,
-            backend_version=self._backend_version,
-        )
 
     @overload
     def __getitem__(self, item: tuple[Sequence[int], str | int]) -> ArrowSeries: ...  # type: ignore[overload-overlap]
@@ -85,49 +65,6 @@ class ArrowDataFrame:
     @overload
     def __getitem__(self, item: slice) -> ArrowDataFrame: ...
 
-    def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
-    ) -> ArrowSeries | ArrowDataFrame:
-        if isinstance(item, str):
-            from narwhals._arrow.series import ArrowSeries
-
-            return ArrowSeries(
-                self._native_dataframe[item],
-                name=item,
-                backend_version=self._backend_version,
-            )
-        elif isinstance(item, tuple) and len(item) == 2:
-            from narwhals._arrow.series import ArrowSeries
-
-            # PyArrow columns are always strings
-            col_name = item[1] if isinstance(item[1], str) else self.columns[item[1]]
-            return ArrowSeries(
-                self._native_dataframe[col_name].take(item[0]),
-                name=col_name,
-                backend_version=self._backend_version,
-            )
-
-        elif isinstance(item, slice):
-            if item.step is not None and item.step != 1:
-                msg = "Slicing with step is not supported on PyArrow tables"
-                raise NotImplementedError(msg)
-            start = item.start or 0
-            stop = item.stop or len(self._native_dataframe)
-            return self._from_native_dataframe(
-                self._native_dataframe.slice(item.start, stop - start),
-            )
-
-        elif isinstance(item, Sequence) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
-            and item.ndim == 1
-        ):
-            return self._from_native_dataframe(self._native_dataframe.take(item))
-
-        else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
-
     @property
     def schema(self) -> dict[str, DType]:
         schema = self._native_dataframe.schema
@@ -135,10 +72,6 @@ class ArrowDataFrame:
             name: translate_dtype(dtype)
             for name, dtype in zip(schema.names, schema.types)
         }
-
-    @property
-    def columns(self) -> list[str]:
-        return self._native_dataframe.schema.names  # type: ignore[no-any-return]
 
     def select(
         self,
@@ -219,32 +152,8 @@ class ArrowDataFrame:
             ),
         )
 
-    def drop(self, *columns: str | Iterable[str]) -> Self:
-        return self._from_native_dataframe(
-            self._native_dataframe.drop(list(flatten(columns)))
-        )
-
     def drop_nulls(self) -> Self:
         return self._from_native_dataframe(self._native_dataframe.drop_null())
-
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        flat_keys = flatten([*flatten([by]), *more_by])
-        df = self._native_dataframe
-
-        if isinstance(descending, bool):
-            order = "descending" if descending else "ascending"
-            sorting = [(key, order) for key in flat_keys]
-        else:
-            sorting = [
-                (key, "descending" if is_descending else "ascending")
-                for key, is_descending in zip(flat_keys, descending)
-            ]
-        return self._from_native_dataframe(df.sort_by(sorting=sorting))
 
     def to_pandas(self) -> Any:
         return self._native_dataframe.to_pandas()
@@ -297,22 +206,6 @@ class ArrowDataFrame:
         return self._from_native_dataframe(
             pa.table({name: [col.null_count] for name, col in names_and_values})
         )
-
-    def head(self, n: int) -> Self:
-        df = self._native_dataframe
-        if n >= 0:
-            return self._from_native_dataframe(df.slice(0, n))
-        else:
-            num_rows = df.num_rows
-            return self._from_native_dataframe(df.slice(0, max(0, num_rows + n)))
-
-    def tail(self, n: int) -> Self:
-        df = self._native_dataframe
-        if n >= 0:
-            num_rows = df.num_rows
-            return self._from_native_dataframe(df.slice(max(0, num_rows - n)))
-        else:
-            return self._from_native_dataframe(df.slice(abs(n)))
 
     def lazy(self) -> Self:
         return self
