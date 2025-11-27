@@ -144,7 +144,8 @@ class ArrowExpr:
     def cast(self, dtype: DType) -> Self:
         return reuse_series_implementation(self, "cast", dtype)
 
-    def abs(self) -> Self:
+    def abs(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "abs")
 
     def diff(self) -> Self:
