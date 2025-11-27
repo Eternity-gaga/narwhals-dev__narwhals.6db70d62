@@ -936,7 +936,7 @@ class Series:
         """
         return self._from_compliant_series(self._compliant_series.alias(name=name))
 
-    def sort(self, *, descending: bool = False) -> Self:
+    def sort(self, *, descending: bool=False) ->Self:
         """
         Sort this Series. Place null values first.
 
@@ -994,9 +994,7 @@ class Series:
                1
             ]
         """
-        return self._from_compliant_series(
-            self._compliant_series.sort(descending=descending)
-        )
+        return self._from_compliant_series(self._compliant_series.sort(descending=descending))
 
     def is_null(self) -> Self:
         """
