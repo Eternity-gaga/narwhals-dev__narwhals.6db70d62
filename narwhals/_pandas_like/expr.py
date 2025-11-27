@@ -239,6 +239,7 @@ class PandasLikeExpr:
         return reuse_series_implementation(self, "unique")
 
     def diff(self) -> Self:
+        """Compute the difference between consecutive elements in the series."""
         return reuse_series_implementation(self, "diff")
 
     def shift(self, n: int) -> Self:
