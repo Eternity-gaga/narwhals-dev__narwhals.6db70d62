@@ -48,11 +48,21 @@ def evaluate_into_expr(
 
 
 @overload
-def evaluate_into_exprs(
-    df: PandasLikeDataFrame,
-    *exprs: IntoPandasLikeExpr,
-    **named_exprs: IntoPandasLikeExpr,
-) -> list[PandasLikeSeries]: ...
+def evaluate_into_exprs(df: PandasLikeDataFrame, *exprs: IntoPandasLikeExpr,
+    **named_exprs: IntoPandasLikeExpr) ->list[PandasLikeSeries]:
+    """Evaluate each expr into Series."""
+    series: list[PandasLikeSeries] = [
+        item
+        for sublist in [evaluate_into_expr(df, into_expr) for into_expr in flatten(exprs)]
+        for item in sublist
+    ]
+    for name, expr in named_exprs.items():
+        evaluated_expr = evaluate_into_expr(df, expr)
+        if len(evaluated_expr) > 1:
+            msg = "Named expressions must return a single column"  # pragma: no cover
+            raise AssertionError(msg)
+        series.append(evaluated_expr[0].alias(name))
+    return series
 
 
 @overload
