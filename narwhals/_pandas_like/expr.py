@@ -423,6 +423,7 @@ class PandasLikeExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "hour")
 
     def minute(self) -> PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "minute")
 
     def second(self) -> PandasLikeExpr:
