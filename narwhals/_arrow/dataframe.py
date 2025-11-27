@@ -77,7 +77,16 @@ class ArrowDataFrame:
     def __getitem__(self, item: tuple[Sequence[int], str | int]) -> ArrowSeries: ...  # type: ignore[overload-overlap]
 
     @overload
-    def __getitem__(self, item: Sequence[int]) -> ArrowDataFrame: ...
+    def __getitem__(self, item: Sequence[int]) ->ArrowDataFrame:
+        """Select rows by integer indices.
+    
+        Args:
+            item: Sequence of integers representing row indices to select.
+        
+        Returns:
+            A new ArrowDataFrame containing only the selected rows.
+        """
+        return self._from_native_dataframe(self._native_dataframe.take(item))
 
     @overload
     def __getitem__(self, item: str) -> ArrowSeries: ...
