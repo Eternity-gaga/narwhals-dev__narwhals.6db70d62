@@ -96,37 +96,6 @@ class ArrowDataFrame:
                 name=item,
                 backend_version=self._backend_version,
             )
-        elif isinstance(item, tuple) and len(item) == 2:
-            from narwhals._arrow.series import ArrowSeries
-
-            # PyArrow columns are always strings
-            col_name = item[1] if isinstance(item[1], str) else self.columns[item[1]]
-            return ArrowSeries(
-                self._native_dataframe[col_name].take(item[0]),
-                name=col_name,
-                backend_version=self._backend_version,
-            )
-
-        elif isinstance(item, slice):
-            if item.step is not None and item.step != 1:
-                msg = "Slicing with step is not supported on PyArrow tables"
-                raise NotImplementedError(msg)
-            start = item.start or 0
-            stop = item.stop or len(self._native_dataframe)
-            return self._from_native_dataframe(
-                self._native_dataframe.slice(item.start, stop - start),
-            )
-
-        elif isinstance(item, Sequence) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
-            and item.ndim == 1
-        ):
-            return self._from_native_dataframe(self._native_dataframe.take(item))
-
-        else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
 
     @property
     def schema(self) -> dict[str, DType]:
