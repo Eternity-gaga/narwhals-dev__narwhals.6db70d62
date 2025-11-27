@@ -517,8 +517,9 @@ class PandasLikeSeries:
     def is_unique(self: Self) -> Self:
         return self._from_native_series(~self._native_series.duplicated(keep=False))
 
-    def null_count(self: Self) -> int:
-        return self._native_series.isna().sum()  # type: ignore[no-any-return]
+    def null_count(self: Self) ->int:
+        """TODO: Implement this function"""
+        return int(self._native_series.isna().sum())
 
     def is_first_distinct(self: Self) -> Self:
         return self._from_native_series(~self._native_series.duplicated(keep="first"))
