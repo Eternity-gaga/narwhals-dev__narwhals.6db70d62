@@ -524,17 +524,6 @@ class DataFrame(BaseFrame[FrameT]):
                 is_polars=self._is_polars,
             )
 
-        elif isinstance(item, (Sequence, slice)) or (
-            (np := get_numpy()) is not None
-            and isinstance(item, np.ndarray)
-            and item.ndim == 1
-        ):
-            return self._from_compliant_dataframe(self._compliant_frame[item])
-
-        else:
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
-
     @overload
     def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
     @overload
