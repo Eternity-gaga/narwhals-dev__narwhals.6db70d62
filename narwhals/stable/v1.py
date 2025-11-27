@@ -411,8 +411,17 @@ class Series(NwSeries):
 
 
 class Expr(NwExpr):
+
     def _l1_norm(self) -> Self:
-        return super()._taxicab_norm()
+        """Calculate the L1 norm (sum of absolute values) of the expression.
+        
+        The L1 norm is calculated as the sum of absolute values of the elements.
+        For a vector x = [x1, x2, ..., xn], the L1 norm is |x1| + |x2| + ... + |xn|.
+        
+        Returns:
+            Expr: An expression representing the L1 norm.
+        """
+        return self.abs().sum()
 
 
 @overload
