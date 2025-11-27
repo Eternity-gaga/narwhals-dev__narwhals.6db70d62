@@ -26,24 +26,18 @@ class Series:
     `series_only=True`.
     """
 
-    def __init__(
-        self,
-        series: Any,
-        *,
-        backend_version: tuple[int, ...],
-        is_polars: bool,
-    ) -> None:
-        self._is_polars = is_polars
+    def __init__(self, series: Any, *, backend_version: tuple[int, ...],
+        is_polars: bool) ->None:
+        """Initialize a Narwhals Series backed by a native series.
+
+        Args:
+            series: The native series object (pandas.Series, polars.Series, etc.)
+            backend_version: Version tuple of the backend library
+            is_polars: Whether the backend is Polars
+        """
+        self._compliant_series = series
         self._backend_version = backend_version
-        if hasattr(series, "__narwhals_series__"):
-            self._compliant_series = series.__narwhals_series__()
-        elif is_polars and (
-            (pl := get_polars()) is not None and isinstance(series, pl.Series)
-        ):
-            self._compliant_series = series
-        else:
-            msg = f"Expected Polars Series or an object which implements `__narwhals_series__`, got: {type(series)}."
-            raise TypeError(msg)
+        self._is_polars = is_polars
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
         if self._is_polars and self._backend_version < (0, 20, 29):  # pragma: no cover
