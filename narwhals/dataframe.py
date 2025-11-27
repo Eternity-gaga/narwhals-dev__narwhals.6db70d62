@@ -1088,7 +1088,7 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().select(*exprs, **named_exprs)
 
-    def rename(self, mapping: dict[str, str]) -> Self:
+    def rename(self, mapping: dict[str, str]) ->Self:
         """
         Rename column names.
 
