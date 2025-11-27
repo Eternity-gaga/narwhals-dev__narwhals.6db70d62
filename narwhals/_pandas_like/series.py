@@ -634,6 +634,7 @@ class PandasLikeSeriesStringNamespace:
         )
 
     def to_uppercase(self) -> PandasLikeSeries:
+        """Convert all string elements to uppercase."""
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.str.upper(),
         )
