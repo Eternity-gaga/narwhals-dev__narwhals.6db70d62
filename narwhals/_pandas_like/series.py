@@ -645,7 +645,8 @@ class PandasLikeSeriesStringNamespace:
 
 
 class PandasLikeSeriesDateTimeNamespace:
-    def __init__(self, series: PandasLikeSeries) -> None:
+    def __init__(self, series: PandasLikeSeries) ->None:
+        """TODO: Implement this function"""
         self._pandas_series = series
 
     def year(self) -> PandasLikeSeries:
