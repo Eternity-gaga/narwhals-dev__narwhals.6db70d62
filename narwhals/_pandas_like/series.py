@@ -514,8 +514,9 @@ class PandasLikeSeries:
     def is_empty(self: Self) -> bool:
         return self._native_series.empty  # type: ignore[no-any-return]
 
-    def is_unique(self: Self) -> Self:
-        return self._from_native_series(~self._native_series.duplicated(keep=False))
+    def is_unique(self: Self) ->Self:
+        """Return boolean indicating if all values in the series are unique."""
+        return self._from_native_series(self._native_series.is_unique)
 
     def null_count(self: Self) -> int:
         return self._native_series.isna().sum()  # type: ignore[no-any-return]
