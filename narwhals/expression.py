@@ -1698,6 +1698,7 @@ class Expr:
 
 
 class ExprCatNamespace:
+
     def __init__(self, expr: Expr) -> None:
         self._expr = expr
 
@@ -1739,9 +1740,7 @@ class ExprCatNamespace:
             │ mango  │
             └────────┘
         """
-        return self._expr.__class__(
-            lambda plx: self._expr._call(plx).cat.get_categories()
-        )
+        return self._expr.__class__(lambda plx: self._expr._call(plx).cat.get_categories())
 
 
 class ExprStringNamespace:
