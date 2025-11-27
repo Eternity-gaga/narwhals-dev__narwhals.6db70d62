@@ -464,38 +464,21 @@ class PandasLikeSeries:
         # sure an appropriate numpy dtype is returned.
         return self.to_numpy(dtype=dtype, copy=copy)
 
-    def to_numpy(self, dtype: Any = None, copy: bool | None = None) -> Any:
-        # the default is meant to be None, but pandas doesn't allow it?
-        # https://numpy.org/doc/stable/reference/generated/numpy.ndarray.__array__.html
-        copy = copy or False
-
-        has_missing = self._native_series.isna().any()
-        if (
-            has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING
-        ):
-            if self._implementation is Implementation.PANDAS and self._backend_version < (
-                1,
-            ):  # pragma: no cover
-                kwargs = {}
+    def to_numpy(self, dtype: Any=None, copy: (bool | None)=None) ->Any:
+        """Convert the series to a numpy array."""
+        ser = self._native_series
+        if dtype is not None:
+            return ser.to_numpy(dtype=dtype, copy=copy)
+    
+        # Handle pandas nullable dtypes
+        if str(ser.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING:
+            if ser.isna().any():
+                numpy_dtype = PANDAS_TO_NUMPY_DTYPE_MISSING[str(ser.dtype)]
             else:
-                kwargs = {"na_value": float("nan")}
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-                **kwargs,
-            )
-        if (
-            not has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING
-        ):
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_NO_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-            )
-        return self._native_series.to_numpy(dtype=dtype, copy=copy)
+                numpy_dtype = PANDAS_TO_NUMPY_DTYPE_NO_MISSING[str(ser.dtype)]
+            return ser.to_numpy(dtype=numpy_dtype, copy=copy)
+    
+        return ser.to_numpy(copy=copy)
 
     def to_pandas(self) -> Any:
         if self._implementation is Implementation.PANDAS:
