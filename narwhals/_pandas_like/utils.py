@@ -478,6 +478,7 @@ def int_dtype_mapper(dtype: Any) -> str:
 
 
 def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: no cover
+    counter = 0
     """Generates a unique token of specified n_bytes that is not present in the given list of columns.
 
     Arguments:
@@ -490,7 +491,6 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
     Raises:
         AssertionError: If a unique token cannot be generated after 100 attempts.
     """
-    counter = 0
     while True:
         token = secrets.token_hex(n_bytes)
         if token not in columns:
