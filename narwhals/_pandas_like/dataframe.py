@@ -333,9 +333,9 @@ class PandasLikeDataFrame:
         right_on: str | list[str] | None,
     ) -> Self:
         if isinstance(left_on, str):
-            left_on = [left_on]
+            pass
         if isinstance(right_on, str):
-            right_on = [right_on]
+            pass
 
         if how == "cross":
             if (
@@ -410,13 +410,6 @@ class PandasLikeDataFrame:
 
         if how == "left":
             other_native = other._native_dataframe
-            result_native = self._native_dataframe.merge(
-                other_native,
-                how="left",
-                left_on=left_on,
-                right_on=right_on,
-                suffixes=("", "_right"),
-            )
             extra = []
             for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
                 if right_key != left_key and right_key not in self.columns:
