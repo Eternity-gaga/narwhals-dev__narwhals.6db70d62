@@ -226,7 +226,6 @@ class DataFrame(BaseFrame[FrameT]):
         elif is_polars and isinstance(df, get_polars().DataFrame):
             self._compliant_frame = df
         else:
-            msg = f"Expected Polars DataFrame or an object which implements `__narwhals_dataframe__`, got: {type(df)}"
             raise TypeError(msg)
 
     def __array__(self) -> np.ndarray:
