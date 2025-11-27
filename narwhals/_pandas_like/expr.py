@@ -232,13 +232,15 @@ class PandasLikeExpr:
     def abs(self) -> Self:
         return reuse_series_implementation(self, "abs")
 
-    def cum_sum(self) -> Self:
+    def cum_sum(self) ->Self:
+        """Compute the cumulative sum."""
         return reuse_series_implementation(self, "cum_sum")
 
     def unique(self) -> Self:
         return reuse_series_implementation(self, "unique")
 
     def diff(self) -> Self:
+        """Compute the difference between consecutive elements in the series."""
         return reuse_series_implementation(self, "diff")
 
     def shift(self, n: int) -> Self:
