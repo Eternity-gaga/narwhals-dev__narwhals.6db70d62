@@ -334,38 +334,6 @@ class PandasLikeDataFrame:
     ) -> Self:
         if isinstance(left_on, str):
             left_on = [left_on]
-        if isinstance(right_on, str):
-            right_on = [right_on]
-
-        if how == "cross":
-            if (
-                self._implementation is Implementation.MODIN
-                or self._implementation is Implementation.CUDF
-            ) or (
-                self._implementation is Implementation.PANDAS
-                and self._backend_version < (1, 4)
-            ):
-                key_token = generate_unique_token(
-                    n_bytes=8, columns=[*self.columns, *other.columns]
-                )
-
-                return self._from_native_dataframe(
-                    self._native_dataframe.assign(**{key_token: 0}).merge(
-                        other._native_dataframe.assign(**{key_token: 0}),
-                        how="inner",
-                        left_on=key_token,
-                        right_on=key_token,
-                        suffixes=("", "_right"),
-                    ),
-                ).drop(key_token)
-            else:
-                return self._from_native_dataframe(
-                    self._native_dataframe.merge(
-                        other._native_dataframe,
-                        how="cross",
-                        suffixes=("", "_right"),
-                    ),
-                )
 
         if how == "anti":
             indicator_token = generate_unique_token(
@@ -419,10 +387,7 @@ class PandasLikeDataFrame:
             )
             extra = []
             for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
-                if right_key != left_key and right_key not in self.columns:
-                    extra.append(right_key)
-                elif right_key != left_key:
-                    extra.append(f"{right_key}_right")
+                pass
             return self._from_native_dataframe(result_native.drop(columns=extra))
 
         return self._from_native_dataframe(
