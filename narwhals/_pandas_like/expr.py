@@ -129,7 +129,8 @@ class PandasLikeExpr:
     def __rsub__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rsub__", other=other)
 
-    def __mul__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mul__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mul__", other=other)
 
     def __rmul__(self, other: Any) -> Self:
