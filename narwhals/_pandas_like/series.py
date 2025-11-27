@@ -477,7 +477,7 @@ class PandasLikeSeries:
             if self._implementation is Implementation.PANDAS and self._backend_version < (
                 1,
             ):  # pragma: no cover
-                kwargs = {}
+                pass
             else:
                 kwargs = {"na_value": float("nan")}
             return self._native_series.to_numpy(
