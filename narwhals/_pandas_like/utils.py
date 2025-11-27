@@ -491,15 +491,3 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
         AssertionError: If a unique token cannot be generated after 100 attempts.
     """
     counter = 0
-    while True:
-        token = secrets.token_hex(n_bytes)
-        if token not in columns:
-            return token
-
-        counter += 1
-        if counter > 100:
-            msg = (
-                "Internal Error: Narwhals was not able to generate a column name to perform cross "
-                "join operation"
-            )
-            raise AssertionError(msg)
