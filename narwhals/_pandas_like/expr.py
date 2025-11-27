@@ -410,7 +410,8 @@ class PandasLikeExprDateTimeNamespace:
     def __init__(self, expr: PandasLikeExpr) -> None:
         self._expr = expr
 
-    def year(self) -> PandasLikeExpr:
+    def year(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "year")
 
     def month(self) -> PandasLikeExpr:
