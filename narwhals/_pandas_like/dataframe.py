@@ -450,7 +450,8 @@ class PandasLikeDataFrame:
         )
 
     # --- lazy-only ---
-    def lazy(self) -> Self:
+    def lazy(self) ->Self:
+        """Convert to lazy representation (no-op for pandas-like dataframes)."""
         return self
 
     @property
