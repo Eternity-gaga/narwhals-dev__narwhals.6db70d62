@@ -407,9 +407,9 @@ class PandasLikeSeries:
         ser = self._native_series
         return self._from_native_series(ser.dropna())
 
-    def n_unique(self) -> int:
-        ser = self._native_series
-        return ser.nunique(dropna=False)  # type: ignore[no-any-return]
+    def n_unique(self) ->int:
+        """TODO: Implement this function"""
+        return self._native_series.nunique()
 
     def sample(
         self,
