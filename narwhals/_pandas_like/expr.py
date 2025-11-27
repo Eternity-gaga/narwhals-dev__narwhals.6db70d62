@@ -161,7 +161,8 @@ class PandasLikeExpr:
 
     # Unary
 
-    def __invert__(self) -> Self:
+    def __invert__(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
@@ -192,7 +193,8 @@ class PandasLikeExpr:
     def max(self) -> Self:
         return reuse_series_implementation(self, "max", returns_scalar=True)
 
-    def min(self) -> Self:
+    def min(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
