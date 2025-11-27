@@ -562,9 +562,12 @@ class PandasLikeSeries:
         return self._native_series.quantile(q=quantile, interpolation=interpolation)
 
     def zip_with(self: Self, mask: Any, other: Any) -> PandasLikeSeries:
+        """TODO: Implement this function"""
         ser = self._native_series
-        res = ser.where(mask._native_series, other._native_series)
-        return self._from_native_series(res)
+        other = validate_column_comparand(self._native_series.index, other)
+        mask = validate_column_comparand(self._native_series.index, mask)
+        result = ser.where(~mask, other)
+        return self._from_native_series(self._rename(result, ser.name))
 
     def head(self: Self, n: int) -> Self:
         return self._from_native_series(self._native_series.head(n))
