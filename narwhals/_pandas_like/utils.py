@@ -490,7 +490,6 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
     Raises:
         AssertionError: If a unique token cannot be generated after 100 attempts.
     """
-    counter = 0
     while True:
         token = secrets.token_hex(n_bytes)
         if token not in columns:
