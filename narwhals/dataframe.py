@@ -529,11 +529,10 @@ class DataFrame(BaseFrame[FrameT]):
             and isinstance(item, np.ndarray)
             and item.ndim == 1
         ):
-            return self._from_compliant_dataframe(self._compliant_frame[item])
-
-        else:
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
+        else:
+            return self._from_compliant_dataframe(self._compliant_frame[item])
 
     @overload
     def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
