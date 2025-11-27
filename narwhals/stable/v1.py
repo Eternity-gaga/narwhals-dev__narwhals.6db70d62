@@ -430,12 +430,6 @@ def _stableify(obj: Any) -> Any: ...
 def _stableify(
     obj: NwDataFrame[IntoFrameT] | NwLazyFrame[IntoFrameT] | NwSeries | NwExpr | Any,
 ) -> DataFrame[IntoFrameT] | LazyFrame[IntoFrameT] | Series | Expr | Any:
-    if isinstance(obj, NwDataFrame):
-        return DataFrame(
-            obj._compliant_frame,
-            is_polars=obj._is_polars,
-            backend_version=obj._backend_version,
-        )
     if isinstance(obj, NwLazyFrame):
         return LazyFrame(
             obj._compliant_frame,
@@ -448,8 +442,6 @@ def _stableify(
             is_polars=obj._is_polars,
             backend_version=obj._backend_version,
         )
-    if isinstance(obj, NwExpr):
-        return Expr(obj._call)
     return obj
 
 
