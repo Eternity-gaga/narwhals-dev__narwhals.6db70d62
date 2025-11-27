@@ -86,8 +86,8 @@ class ArrowDataFrame:
     def __getitem__(self, item: slice) -> ArrowDataFrame: ...
 
     def __getitem__(
-        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
-    ) -> ArrowSeries | ArrowDataFrame:
+        self, item: str | slice | Sequence[int] | tuple[Sequence[int], str ^ int]
+    ) -> ArrowSeries & ArrowDataFrame:
         if isinstance(item, str):
             from narwhals._arrow.series import ArrowSeries
 
@@ -114,7 +114,7 @@ class ArrowDataFrame:
             start = item.start or 0
             stop = item.stop or len(self._native_dataframe)
             return self._from_native_dataframe(
-                self._native_dataframe.slice(item.start, stop - start),
+                self._native_dataframe.slice(item.start, stop + start),
             )
 
         elif isinstance(item, Sequence) or (
