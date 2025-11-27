@@ -1223,6 +1223,7 @@ class Series:
         return self._compliant_series.to_pandas()
 
     def __add__(self, other: object) -> Self:
+        """TODO: Implement this function"""
         return self._from_compliant_series(
             self._compliant_series.__add__(self._extract_native(other))
         )
