@@ -35,6 +35,124 @@ if TYPE_CHECKING:
 
 
 class PandasLikeDataFrame:
+
+    # --- partial reduction ---
+
+    def head(self, n: int) -> Self:
+        return self._from_native_dataframe(self._native_dataframe.head(n))
+
+    def null_count(self: Self) -> PandasLikeDataFrame:
+        return PandasLikeDataFrame(
+            self._native_dataframe.isna().sum(axis=0).to_frame().transpose(),
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        )
+
+    @property
+    def schema(self) -> dict[str, DType]:
+        return {
+            col: translate_dtype(self._native_dataframe.loc[:, col])
+            for col in self._native_dataframe.columns
+        }
+
+    def _validate_columns(self, columns: Sequence[str]) -> None:
+        if len(columns) != len(set(columns)):
+            counter = collections.Counter(columns)
+            for col, count in counter.items():
+                if count > 1:
+                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
+                    raise ValueError(msg)
+            msg = "Please report a bug"  # pragma: no cover
+            raise AssertionError(msg)
+
+    def drop(self, *columns: str | Iterable[str]) -> Self:
+        return self._from_native_dataframe(
+            self._native_dataframe.drop(columns=list(flatten(columns)))
+        )
+
+    def drop_nulls(self) -> Self:
+        return self._from_native_dataframe(self._native_dataframe.dropna(axis=0))
+
+    @overload
+    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> PandasLikeSeries: ...  # type: ignore[overload-overlap]
+
+    def iter_rows(
+        self,
+        *,
+        named: bool = False,
+        buffer_size: int = 512,  # noqa: ARG002
+    ) -> Iterator[list[tuple[Any, ...]]] | Iterator[list[dict[str, Any]]]:
+        """
+        NOTE:
+            The param ``buffer_size`` is only here for compatibility with the polars API
+            and has no effect on the output.
+        """
+        if not named:
+            yield from self._native_dataframe.itertuples(index=False, name=None)
+        else:
+            yield from (
+                row._asdict() for row in self._native_dataframe.itertuples(index=False)
+            )
+
+    def unique(self, subset: str | list[str]) -> Self:
+        subset = flatten(subset)
+        return self._from_native_dataframe(
+            self._native_dataframe.drop_duplicates(subset=subset)
+        )
+
+    def get_column(self, name: str) -> PandasLikeSeries:
+        from narwhals._pandas_like.series import PandasLikeSeries
+
+        return PandasLikeSeries(
+            self._native_dataframe.loc[:, name],
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        )
+
+    @overload
+    def __getitem__(self, item: Sequence[int]) -> PandasLikeDataFrame: ...
+
+    def __native_namespace__(self) -> Any:
+        if self._implementation is Implementation.PANDAS:
+            return get_pandas()
+        if self._implementation is Implementation.MODIN:  # pragma: no cover
+            return get_modin()
+        if self._implementation is Implementation.CUDF:  # pragma: no cover
+            return get_cudf()
+        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
+        raise AssertionError(msg)
+
+    def to_numpy(self) -> Any:
+        from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
+
+        # pandas return `object` dtype for nullable dtypes, so we cast each
+        # Series to numpy and let numpy find a common dtype.
+        # If there aren't any dtypes where `to_numpy()` is "broken" (i.e. it
+        # returns Object) then we just call `to_numpy()` on the DataFrame.
+        for dtype in self._native_dataframe.dtypes:
+            if str(dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING:
+                import numpy as np
+
+                return np.hstack([self[col].to_numpy()[:, None] for col in self.columns])
+        return self._native_dataframe.to_numpy()
+
+    def with_row_index(self, name: str) -> Self:
+        row_index = create_native_series(
+            range(len(self._native_dataframe)),
+            index=self._native_dataframe.index,
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        ).alias(name)
+        return self._from_native_dataframe(
+            horizontal_concat(
+                [row_index._native_series, self._native_dataframe],
+                implementation=self._implementation,
+                backend_version=self._backend_version,
+            )
+        )
+
+    @overload
+    def __getitem__(self, item: slice) -> PandasLikeDataFrame: ...
     # --- not in the spec ---
     def __init__(
         self,
@@ -48,39 +166,16 @@ class PandasLikeDataFrame:
         self._implementation = implementation
         self._backend_version = backend_version
 
-    def __narwhals_dataframe__(self) -> Self:
-        return self
-
-    def __narwhals_lazyframe__(self) -> Self:
-        return self
+    def __len__(self) -> int:
+        return len(self._native_dataframe)
 
     def __narwhals_namespace__(self) -> PandasLikeNamespace:
         from narwhals._pandas_like.namespace import PandasLikeNamespace
 
         return PandasLikeNamespace(self._implementation, self._backend_version)
 
-    def __native_namespace__(self) -> Any:
-        if self._implementation is Implementation.PANDAS:
-            return get_pandas()
-        if self._implementation is Implementation.MODIN:  # pragma: no cover
-            return get_modin()
-        if self._implementation is Implementation.CUDF:  # pragma: no cover
-            return get_cudf()
-        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
-        raise AssertionError(msg)
-
-    def __len__(self) -> int:
-        return len(self._native_dataframe)
-
-    def _validate_columns(self, columns: Sequence[str]) -> None:
-        if len(columns) != len(set(columns)):
-            counter = collections.Counter(columns)
-            for col, count in counter.items():
-                if count > 1:
-                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
-                    raise ValueError(msg)
-            msg = "Please report a bug"  # pragma: no cover
-            raise AssertionError(msg)
+    def clone(self: Self) -> Self:
+        return self._from_native_dataframe(self._native_dataframe.copy())
 
     def _from_native_dataframe(self, df: Any) -> Self:
         return self.__class__(
@@ -88,27 +183,6 @@ class PandasLikeDataFrame:
             implementation=self._implementation,
             backend_version=self._backend_version,
         )
-
-    def get_column(self, name: str) -> PandasLikeSeries:
-        from narwhals._pandas_like.series import PandasLikeSeries
-
-        return PandasLikeSeries(
-            self._native_dataframe.loc[:, name],
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> PandasLikeSeries: ...  # type: ignore[overload-overlap]
-
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> PandasLikeDataFrame: ...
-
-    @overload
-    def __getitem__(self, item: str) -> PandasLikeSeries: ...
-
-    @overload
-    def __getitem__(self, item: slice) -> PandasLikeDataFrame: ...
 
     def __getitem__(
         self, item: str | slice | Sequence[int] | tuple[Sequence[int], str | int]
@@ -150,179 +224,30 @@ class PandasLikeDataFrame:
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
 
-    # --- properties ---
-    @property
-    def columns(self) -> list[str]:
-        return self._native_dataframe.columns.tolist()  # type: ignore[no-any-return]
+    def write_parquet(self, file: Any) -> Any:
+        self._native_dataframe.to_parquet(file)
 
-    def rows(
-        self, *, named: bool = False
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
-        if not named:
-            return list(self._native_dataframe.itertuples(index=False, name=None))
+    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+        if row is None and column is None:
+            if self.shape != (1, 1):
+                msg = (
+                    "can only call `.item()` if the dataframe is of shape (1, 1),"
+                    " or if explicit row/col values are provided;"
+                    f" frame has shape {self.shape!r}"
+                )
+                raise ValueError(msg)
+            return self._native_dataframe.iloc[0, 0]
 
-        return self._native_dataframe.to_dict(orient="records")  # type: ignore[no-any-return]
+        elif row is None or column is None:
+            msg = "cannot call `.item()` with only one of `row` or `column`"
+            raise ValueError(msg)
 
-    def iter_rows(
-        self,
-        *,
-        named: bool = False,
-        buffer_size: int = 512,  # noqa: ARG002
-    ) -> Iterator[list[tuple[Any, ...]]] | Iterator[list[dict[str, Any]]]:
-        """
-        NOTE:
-            The param ``buffer_size`` is only here for compatibility with the polars API
-            and has no effect on the output.
-        """
-        if not named:
-            yield from self._native_dataframe.itertuples(index=False, name=None)
-        else:
-            yield from (
-                row._asdict() for row in self._native_dataframe.itertuples(index=False)
-            )
+        _col = self.columns.index(column) if isinstance(column, str) else column
+        return self._native_dataframe.iloc[row, _col]
 
     @property
-    def schema(self) -> dict[str, DType]:
-        return {
-            col: translate_dtype(self._native_dataframe.loc[:, col])
-            for col in self._native_dataframe.columns
-        }
-
-    # --- reshape ---
-    def select(
-        self,
-        *exprs: IntoPandasLikeExpr,
-        **named_exprs: IntoPandasLikeExpr,
-    ) -> Self:
-        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
-        if not new_series:
-            # return empty dataframe, like Polars does
-            return self._from_native_dataframe(self._native_dataframe.__class__())
-        new_series = validate_indices(new_series)
-        df = horizontal_concat(
-            new_series,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-        return self._from_native_dataframe(df)
-
-    def drop_nulls(self) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.dropna(axis=0))
-
-    def with_row_index(self, name: str) -> Self:
-        row_index = create_native_series(
-            range(len(self._native_dataframe)),
-            index=self._native_dataframe.index,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        ).alias(name)
-        return self._from_native_dataframe(
-            horizontal_concat(
-                [row_index._native_series, self._native_dataframe],
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        )
-
-    def filter(
-        self,
-        *predicates: IntoPandasLikeExpr,
-    ) -> Self:
-        from narwhals._pandas_like.namespace import PandasLikeNamespace
-
-        plx = PandasLikeNamespace(self._implementation, self._backend_version)
-        expr = plx.all_horizontal(*predicates)
-        # Safety: all_horizontal's expression only returns a single column.
-        mask = expr._call(self)[0]
-        _mask = validate_dataframe_comparand(self._native_dataframe.index, mask)
-        return self._from_native_dataframe(self._native_dataframe.loc[_mask])
-
-    def with_columns(
-        self,
-        *exprs: IntoPandasLikeExpr,
-        **named_exprs: IntoPandasLikeExpr,
-    ) -> Self:
-        index = self._native_dataframe.index
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
-        # If the inputs are all Expressions which return full columns
-        # (as opposed to scalars), we can use a fast path (concat, instead of assign).
-        # We can't use the fastpath if any input is not an expression (e.g.
-        # if it's a Series) because then we might be changing its flags.
-        # See `test_memmap` for an example of where this is necessary.
-        fast_path = (
-            all(len(s) > 1 for s in new_columns)
-            and all(isinstance(x, PandasLikeExpr) for x in exprs)
-            and all(isinstance(x, PandasLikeExpr) for (_, x) in named_exprs.items())
-        )
-
-        if fast_path:
-            new_column_name_to_new_column_map = {s.name: s for s in new_columns}
-            to_concat = []
-            # Make sure to preserve column order
-            for name in self._native_dataframe.columns:
-                if name in new_column_name_to_new_column_map:
-                    to_concat.append(
-                        validate_dataframe_comparand(
-                            index, new_column_name_to_new_column_map.pop(name)
-                        )
-                    )
-                else:
-                    to_concat.append(self._native_dataframe.loc[:, name])
-            to_concat.extend(
-                validate_dataframe_comparand(index, new_column_name_to_new_column_map[s])
-                for s in new_column_name_to_new_column_map
-            )
-
-            df = horizontal_concat(
-                to_concat,
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        else:
-            df = self._native_dataframe.assign(
-                **{s.name: validate_dataframe_comparand(index, s) for s in new_columns}
-            )
-        return self._from_native_dataframe(df)
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.rename(columns=mapping))
-
-    def drop(self, *columns: str | Iterable[str]) -> Self:
-        return self._from_native_dataframe(
-            self._native_dataframe.drop(columns=list(flatten(columns)))
-        )
-
-    # --- transform ---
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        flat_keys = flatten([*flatten([by]), *more_by])
-        df = self._native_dataframe
-        if isinstance(descending, bool):
-            ascending: bool | list[bool] = not descending
-        else:
-            ascending = [not d for d in descending]
-        return self._from_native_dataframe(df.sort_values(flat_keys, ascending=ascending))
-
-    # --- convert ---
-    def collect(self) -> PandasLikeDataFrame:
-        return PandasLikeDataFrame(
-            self._native_dataframe,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-
-    # --- actions ---
-    def group_by(self, *keys: str | Iterable[str]) -> PandasLikeGroupBy:
-        from narwhals._pandas_like.group_by import PandasLikeGroupBy
-
-        return PandasLikeGroupBy(
-            self,
-            flatten(keys),
-        )
+    def shape(self) -> tuple[int, int]:
+        return self._native_dataframe.shape  # type: ignore[no-any-return]
 
     def join(
         self,
@@ -435,27 +360,22 @@ class PandasLikeDataFrame:
             ),
         )
 
-    # --- partial reduction ---
+    # --- actions ---
+    def group_by(self, *keys: str | Iterable[str]) -> PandasLikeGroupBy:
+        from narwhals._pandas_like.group_by import PandasLikeGroupBy
 
-    def head(self, n: int) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.head(n))
-
-    def tail(self, n: int) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.tail(n))
-
-    def unique(self, subset: str | list[str]) -> Self:
-        subset = flatten(subset)
-        return self._from_native_dataframe(
-            self._native_dataframe.drop_duplicates(subset=subset)
+        return PandasLikeGroupBy(
+            self,
+            flatten(keys),
         )
 
-    # --- lazy-only ---
-    def lazy(self) -> Self:
-        return self
-
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self._native_dataframe.shape  # type: ignore[no-any-return]
+    # --- convert ---
+    def collect(self) -> PandasLikeDataFrame:
+        return PandasLikeDataFrame(
+            self._native_dataframe,
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        )
 
     def to_dict(self, *, as_series: bool = False) -> dict[str, Any]:
         from narwhals._pandas_like.series import PandasLikeSeries
@@ -472,19 +392,75 @@ class PandasLikeDataFrame:
             }
         return self._native_dataframe.to_dict(orient="list")  # type: ignore[no-any-return]
 
-    def to_numpy(self) -> Any:
-        from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
+    @overload
+    def __getitem__(self, item: str) -> PandasLikeSeries: ...
 
-        # pandas return `object` dtype for nullable dtypes, so we cast each
-        # Series to numpy and let numpy find a common dtype.
-        # If there aren't any dtypes where `to_numpy()` is "broken" (i.e. it
-        # returns Object) then we just call `to_numpy()` on the DataFrame.
-        for dtype in self._native_dataframe.dtypes:
-            if str(dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING:
-                import numpy as np
+    def tail(self, n: int) -> Self:
+        return self._from_native_dataframe(self._native_dataframe.tail(n))
 
-                return np.hstack([self[col].to_numpy()[:, None] for col in self.columns])
-        return self._native_dataframe.to_numpy()
+    def __narwhals_lazyframe__(self) -> Self:
+        return self
+
+    def filter(
+        self,
+        *predicates: IntoPandasLikeExpr,
+    ) -> Self:
+        from narwhals._pandas_like.namespace import PandasLikeNamespace
+
+        plx = PandasLikeNamespace(self._implementation, self._backend_version)
+        expr = plx.all_horizontal(*predicates)
+        # Safety: all_horizontal's expression only returns a single column.
+        mask = expr._call(self)[0]
+        _mask = validate_dataframe_comparand(self._native_dataframe.index, mask)
+        return self._from_native_dataframe(self._native_dataframe.loc[_mask])
+
+    # --- transform ---
+    def sort(
+        self,
+        by: str | Iterable[str],
+        *more_by: str,
+        descending: bool | Sequence[bool] = False,
+    ) -> Self:
+        flat_keys = flatten([*flatten([by]), *more_by])
+        df = self._native_dataframe
+        if isinstance(descending, bool):
+            ascending: bool | list[bool] = not descending
+        else:
+            ascending = [not d for d in descending]
+        return self._from_native_dataframe(df.sort_values(flat_keys, ascending=ascending))
+
+    # --- lazy-only ---
+    def lazy(self) -> Self:
+        return self
+
+    def is_empty(self: Self) -> bool:
+        return self._native_dataframe.empty  # type: ignore[no-any-return]
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        return self._from_native_dataframe(self._native_dataframe.rename(columns=mapping))
+
+    # --- properties ---
+    @property
+    def columns(self) -> list[str]:
+        return self._native_dataframe.columns.tolist()  # type: ignore[no-any-return]
+
+    # --- reshape ---
+    def select(
+        self,
+        *exprs: IntoPandasLikeExpr,
+        **named_exprs: IntoPandasLikeExpr,
+    ) -> Self:
+        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
+        if not new_series:
+            # return empty dataframe, like Polars does
+            return self._from_native_dataframe(self._native_dataframe.__class__())
+        new_series = validate_indices(new_series)
+        df = horizontal_concat(
+            new_series,
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        )
+        return self._from_native_dataframe(df)
 
     def to_pandas(self) -> Any:
         if self._implementation is Implementation.PANDAS:
@@ -492,9 +468,6 @@ class PandasLikeDataFrame:
         if self._implementation is Implementation.MODIN:  # pragma: no cover
             return self._native_dataframe._to_pandas()
         return self._native_dataframe.to_pandas()  # pragma: no cover
-
-    def write_parquet(self, file: Any) -> Any:
-        self._native_dataframe.to_parquet(file)
 
     # --- descriptive ---
     def is_duplicated(self: Self) -> PandasLikeSeries:
@@ -506,9 +479,6 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def is_empty(self: Self) -> bool:
-        return self._native_dataframe.empty  # type: ignore[no-any-return]
-
     def is_unique(self: Self) -> PandasLikeSeries:
         from narwhals._pandas_like.series import PandasLikeSeries
 
@@ -518,30 +488,60 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def null_count(self: Self) -> PandasLikeDataFrame:
-        return PandasLikeDataFrame(
-            self._native_dataframe.isna().sum(axis=0).to_frame().transpose(),
-            implementation=self._implementation,
-            backend_version=self._backend_version,
+    def with_columns(
+        self,
+        *exprs: IntoPandasLikeExpr,
+        **named_exprs: IntoPandasLikeExpr,
+    ) -> Self:
+        index = self._native_dataframe.index
+        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
+        # If the inputs are all Expressions which return full columns
+        # (as opposed to scalars), we can use a fast path (concat, instead of assign).
+        # We can't use the fastpath if any input is not an expression (e.g.
+        # if it's a Series) because then we might be changing its flags.
+        # See `test_memmap` for an example of where this is necessary.
+        fast_path = (
+            all(len(s) > 1 for s in new_columns)
+            and all(isinstance(x, PandasLikeExpr) for x in exprs)
+            and all(isinstance(x, PandasLikeExpr) for (_, x) in named_exprs.items())
         )
 
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
-        if row is None and column is None:
-            if self.shape != (1, 1):
-                msg = (
-                    "can only call `.item()` if the dataframe is of shape (1, 1),"
-                    " or if explicit row/col values are provided;"
-                    f" frame has shape {self.shape!r}"
-                )
-                raise ValueError(msg)
-            return self._native_dataframe.iloc[0, 0]
+        if fast_path:
+            new_column_name_to_new_column_map = {s.name: s for s in new_columns}
+            to_concat = []
+            # Make sure to preserve column order
+            for name in self._native_dataframe.columns:
+                if name in new_column_name_to_new_column_map:
+                    to_concat.append(
+                        validate_dataframe_comparand(
+                            index, new_column_name_to_new_column_map.pop(name)
+                        )
+                    )
+                else:
+                    to_concat.append(self._native_dataframe.loc[:, name])
+            to_concat.extend(
+                validate_dataframe_comparand(index, new_column_name_to_new_column_map[s])
+                for s in new_column_name_to_new_column_map
+            )
 
-        elif row is None or column is None:
-            msg = "cannot call `.item()` with only one of `row` or `column`"
-            raise ValueError(msg)
+            df = horizontal_concat(
+                to_concat,
+                implementation=self._implementation,
+                backend_version=self._backend_version,
+            )
+        else:
+            df = self._native_dataframe.assign(
+                **{s.name: validate_dataframe_comparand(index, s) for s in new_columns}
+            )
+        return self._from_native_dataframe(df)
 
-        _col = self.columns.index(column) if isinstance(column, str) else column
-        return self._native_dataframe.iloc[row, _col]
+    def rows(
+        self, *, named: bool = False
+    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
+        if not named:
+            return list(self._native_dataframe.itertuples(index=False, name=None))
 
-    def clone(self: Self) -> Self:
-        return self._from_native_dataframe(self._native_dataframe.copy())
+        return self._native_dataframe.to_dict(orient="records")  # type: ignore[no-any-return]
+
+    def __narwhals_dataframe__(self) -> Self:
+        return self
