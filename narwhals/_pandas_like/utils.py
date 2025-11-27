@@ -176,9 +176,6 @@ def vertical_concat(
             raise TypeError(msg)
     if implementation is Implementation.PANDAS:
         pd = get_pandas()
-
-        if backend_version < (3,):
-            return pd.concat(dfs, axis=0, copy=False)
         return pd.concat(dfs, axis=0)  # pragma: no cover
     if implementation is Implementation.CUDF:  # pragma: no cover
         cudf = get_cudf()
@@ -189,7 +186,7 @@ def vertical_concat(
 
         return mpd.concat(dfs, axis=0)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def native_series_from_iterable(
