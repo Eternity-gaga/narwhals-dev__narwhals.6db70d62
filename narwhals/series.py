@@ -352,7 +352,7 @@ class Series:
         """
         return self._compliant_series.mean()
 
-    def count(self) -> Any:
+    def count(self) ->Any:
         """
         Returns the number of non-null elements in the Series.
 
