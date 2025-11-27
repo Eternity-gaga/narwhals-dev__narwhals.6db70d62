@@ -77,6 +77,7 @@ class MockSeries:
     def __init__(self, series): ...
 
     def __narwhals_series__(self):
+        """TODO: Implement this function"""
         return self
 
     @property
