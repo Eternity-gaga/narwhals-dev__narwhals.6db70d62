@@ -569,7 +569,8 @@ class PandasLikeSeries:
     def head(self: Self, n: int) -> Self:
         return self._from_native_series(self._native_series.head(n))
 
-    def tail(self: Self, n: int) -> Self:
+    def tail(self: Self, n: int) ->Self:
+        """Return the last n elements of the series."""
         return self._from_native_series(self._native_series.tail(n))
 
     def round(self: Self, decimals: int) -> Self:
