@@ -345,6 +345,14 @@ class PandasLikeDataFrame:
                 self._implementation is Implementation.PANDAS
                 and self._backend_version < (1, 4)
             ):
+                return self._from_native_dataframe(
+                    self._native_dataframe.merge(
+                        other._native_dataframe,
+                        how="cross",
+                        suffixes=("", "_right"),
+                    ),
+                )
+            else:
                 key_token = generate_unique_token(
                     n_bytes=8, columns=[*self.columns, *other.columns]
                 )
@@ -358,14 +366,6 @@ class PandasLikeDataFrame:
                         suffixes=("", "_right"),
                     ),
                 ).drop(key_token)
-            else:
-                return self._from_native_dataframe(
-                    self._native_dataframe.merge(
-                        other._native_dataframe,
-                        how="cross",
-                        suffixes=("", "_right"),
-                    ),
-                )
 
         if how == "anti":
             indicator_token = generate_unique_token(
