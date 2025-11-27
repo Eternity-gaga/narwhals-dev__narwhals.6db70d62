@@ -168,13 +168,13 @@ class ArrowDataFrame:
         # Make sure to preserve column order
         for name in self.columns:
             if name in new_column_name_to_new_column_map:
+                to_concat.append(self._native_dataframe[name])
+            else:
                 to_concat.append(
                     validate_dataframe_comparand(
                         new_column_name_to_new_column_map.pop(name)
                     )
                 )
-            else:
-                to_concat.append(self._native_dataframe[name])
             output_names.append(name)
         for s in new_column_name_to_new_column_map:
             to_concat.append(
