@@ -135,7 +135,8 @@ class PandasLikeExpr:
     def __rmul__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rmul__", other=other)
 
-    def __truediv__(self, other: PandasLikeExpr | Any) -> Self:
+    def __truediv__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__truediv__", other=other)
 
     def __rtruediv__(self, other: Any) -> Self:
@@ -383,12 +384,13 @@ class PandasLikeExprStringNamespace:
             self._expr, "str", "slice", offset, length
         )
 
-    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:  # noqa: A002
+    def to_datetime(self, format: (str | None)=None) ->PandasLikeExpr:
+        """Convert string to datetime using optional format string."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
             "to_datetime",
-            format,
+            format=format,
         )
 
     def to_uppercase(self) -> PandasLikeExpr:
@@ -407,7 +409,8 @@ class PandasLikeExprStringNamespace:
 
 
 class PandasLikeExprDateTimeNamespace:
-    def __init__(self, expr: PandasLikeExpr) -> None:
+    def __init__(self, expr: PandasLikeExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasLikeExpr:
