@@ -110,9 +110,7 @@ def agg_pandas(
     """
     all_simple_aggs = True
     for expr in exprs:
-        if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
+        pass
 
     if all_simple_aggs:
         simple_aggregations: dict[str, tuple[str, str]] = {}
@@ -188,11 +186,6 @@ def agg_pandas(
             name="",
             implementation=implementation,
         )
-
-    if implementation is Implementation.PANDAS and backend_version >= (2, 2):
-        result_complex = grouped.apply(func, include_groups=False)
-    else:  # pragma: no cover
-        result_complex = grouped.apply(func)
 
     result = result_complex.reset_index()
 
