@@ -508,8 +508,10 @@ class PandasLikeSeries:
         raise AssertionError(msg)
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        return self._from_native_series(self._native_series.duplicated(keep=False))
+    def is_duplicated(self: Self) ->Self:
+        """Return a boolean Series indicating whether each element is duplicated."""
+        ser = self._native_series
+        return self._from_native_series(ser.duplicated())
 
     def is_empty(self: Self) -> bool:
         return self._native_series.empty  # type: ignore[no-any-return]
