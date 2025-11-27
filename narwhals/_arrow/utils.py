@@ -131,9 +131,6 @@ def validate_dataframe_comparand(other: Any) -> Any:
     """
     from narwhals._arrow.dataframe import ArrowDataFrame
     from narwhals._arrow.series import ArrowSeries
-
-    if isinstance(other, ArrowDataFrame):
-        return NotImplemented
     if isinstance(other, ArrowSeries):
         if len(other) == 1:
             # broadcast
