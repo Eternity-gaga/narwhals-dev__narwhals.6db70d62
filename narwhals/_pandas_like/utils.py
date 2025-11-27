@@ -131,27 +131,26 @@ def is_simple_aggregation(expr: PandasLikeExpr) -> bool:
     return expr._depth < 2
 
 
-def horizontal_concat(
-    dfs: list[Any], *, implementation: Implementation, backend_version: tuple[int, ...]
-) -> Any:
+def horizontal_concat(dfs: list[Any], *, implementation: Implementation,
+    backend_version: tuple[int, ...]) ->Any:
     """
     Concatenate (native) DataFrames horizontally.
 
     Should be in namespace.
     """
+    if not dfs:
+        msg = "No dataframes to concatenate"  # pragma: no cover
+        raise AssertionError(msg)
     if implementation is Implementation.PANDAS:
         pd = get_pandas()
-
         if backend_version < (3,):
             return pd.concat(dfs, axis=1, copy=False)
         return pd.concat(dfs, axis=1)  # pragma: no cover
     if implementation is Implementation.CUDF:  # pragma: no cover
         cudf = get_cudf()
-
         return cudf.concat(dfs, axis=1)
     if implementation is Implementation.MODIN:  # pragma: no cover
         mpd = get_modin()
-
         return mpd.concat(dfs, axis=1)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
     raise TypeError(msg)  # pragma: no cover
