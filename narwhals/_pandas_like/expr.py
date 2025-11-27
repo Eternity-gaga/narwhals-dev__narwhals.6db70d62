@@ -334,6 +334,7 @@ class PandasLikeExpr:
 
     @property
     def cat(self) -> PandasLikeExprCatNamespace:
+        """TODO: Implement this function"""
         return PandasLikeExprCatNamespace(self)
 
 

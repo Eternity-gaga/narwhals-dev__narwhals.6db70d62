@@ -67,7 +67,42 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
     """
 
     @overload
-    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> Series: ...  # type: ignore[overload-overlap]
+    def __getitem__(self, item: tuple[Sequence[int], str | int]) ->Series:
+        """
+        Select rows and column from DataFrame.
+
+        Arguments:
+            item: Tuple containing:
+                - Sequence of row indices to select
+                - Column name or index to select
+
+        Returns:
+            Series containing selected rows from specified column
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals.stable.v1 as nw
+            >>> df_pd = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
+            >>> df_pl = pl.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
+        
+            Select rows 0 and 2 from column 'b':
+            >>> df_pd = nw.from_native(df_pd)
+            >>> df_pl = nw.from_native(df_pl)
+            >>> df_pd[[0,2], 'b']
+            0    4
+            2    6
+            dtype: int64
+            >>> df_pl[[0,2], 'b']
+            shape: (2,)
+            Series: 'b' [i64]
+            [
+                4
+                6
+            ]
+        """
+        rows, col = item
+        return self.iloc[rows][col]
 
     @overload
     def __getitem__(self, item: Sequence[int]) -> Self: ...
