@@ -191,7 +191,8 @@ class ArrowExpr:
         return ArrowExprDateTimeNamespace(self)
 
     @property
-    def str(self) -> ArrowExprStringNamespace:
+    def str(self) ->ArrowExprStringNamespace:
+        """TODO: Implement this function"""
         return ArrowExprStringNamespace(self)
 
 
